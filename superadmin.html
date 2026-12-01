@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>SuperAdmin</title><meta name="robots" content="noindex"><style>
+:root{box-sizing:border-box;--bg:#f3f5f2;--surf:#fff;--ink:#16211c;--mute:#5d6b64;--line:#d9e0dc;--p:#1f7a4d;--pbg:#dff2e6;--r:#b86a00;--rbg:#fbebd0;--a:#b3382c;--abg:#f9dfdb;--acc:#16211c;--accink:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111815;--surf:#1a2420;--ink:#eef3f0;--mute:#9aa9a1;--line:#2b3832;--p:#5fd394;--pbg:#183a29;--r:#f0b04d;--rbg:#41301a;--a:#ff8f82;--abg:#432220;--acc:#eef3f0;--accink:#111815}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px;color:var(--mute);font-weight:600}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+button,input,select{font:inherit;color:var(--ink)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:8px 13px;min-height:42px}
+button:disabled{opacity:.55;cursor:not-allowed;background:var(--line);color:var(--mute)}
+input,select{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);max-width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.main{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.full{width:100%}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+nav{display:flex;gap:6px;margin:10px 0;overflow-x:auto}nav button{white-space:nowrap}nav button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.kpis .card{margin:0}.kpis b,.big{display:block;font-size:32px;line-height:1.1;font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.chips div{border-radius:10px;padding:8px;text-align:center}.chips b{display:block;font-size:24px;line-height:1}
+.cP,.bP{background:var(--pbg);color:var(--p)}.cR,.bR{background:var(--rbg);color:var(--r)}.cA,.bA{background:var(--abg);color:var(--a)}
+.bd{display:inline-block;min-width:30px;text-align:center;border-radius:7px;padding:2px 7px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.bar{height:9px;border-radius:5px;background:var(--line);min-width:70px;overflow:hidden}.bar i{display:block;height:100%;background:var(--p)}
+.disp{font-size:34px;font-weight:700;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surf);margin:8px 0;min-height:64px;letter-spacing:4px}
+.disp.ph{font-size:16px;font-weight:400;color:var(--mute);letter-spacing:0;line-height:44px}
+.res{display:flex;justify-content:space-between;align-items:center;min-height:84px;margin:8px 0}.chk{width:72px;font-size:30px;padding:0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.pad button{font-size:24px;font-weight:600;min-height:60px}
+.top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}.top .chip{border-radius:10px;padding:8px;text-align:center}.top b{display:block;font-size:24px;line-height:1}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:420px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;height:40px}th{font-size:13px;color:var(--mute);font-weight:600}
+tr.clk{cursor:pointer}tr.clk:hover{background:var(--bg)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tools input{flex:1;min-width:170px}
+.lay{display:grid;grid-template-columns:250px 1fr;gap:12px}@media(max-width:760px){.lay{grid-template-columns:1fr}}
+.sl{display:block;width:100%;text-align:left;margin-bottom:6px}.sl.on{border-color:var(--p);background:var(--pbg)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.modal .card{max-width:480px;width:100%;max-height:90vh;overflow:auto}
+.fl{display:grid;grid-template-columns:120px 1fr;gap:4px 10px}.fl dt{color:var(--mute)}.fl dd{margin:0}
+.dots{display:flex;gap:4px;flex-wrap:wrap}.dots span{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;font-weight:700;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc);color:var(--accink);padding:10px 16px;border-radius:10px;z-index:30;max-width:90%}
+svg text{fill:var(--mute);font-size:11px}.fP{fill:var(--p)}
+.err{color:var(--a);margin:8px 0}
+</style></head><body><div class="wrap"><div class="hd"><h1>Gestion des présences</h1><button onclick="logout()">Déconnexion</button></div><nav id="nav" role="tablist"></nav><main id="v"></main></div><div id="md"></div><div id="ts"></div>
+<script>
+const SB="https://hwzlpkswspvvmqrpftzz.supabase.co",KEY="sb_publishable_YyxnogelYqmc_IMAAg3A6Q_8fd9tMTQ";
+const $=s=>document.querySelector(s);
+const e=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+const fd=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const ds=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
+const toast=t=>{$("#ts").innerHTML=`<div class="toast" role="status">${e(t)}</div>`;setTimeout(()=>$("#ts").innerHTML="",3500)};
+let AU=null;try{AU=JSON.parse(localStorage.getItem("sbauth")||"null")}catch(x){}
+const store=a=>{AU=a;try{a?localStorage.setItem("sbauth",JSON.stringify(a)):localStorage.removeItem("sbauth")}catch(x){}};
+async function auth(body,grant){
+ const r=await fetch(SB+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||"Connexion impossible");
+ store({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+j.expires_in*1000-60000,uid:j.user.id,email:j.user.email});return AU}
+async function tok(){if(!AU)throw new Error("auth");if(Date.now()>AU.exp){try{await auth({refresh_token:AU.refresh_token},"refresh_token")}catch(x){store(null);throw new Error("auth")}}return AU.access_token}
+async function api(m,p,b,h){
+ const r=await fetch(SB+"/rest/v1/"+p,{method:m,headers:Object.assign({apikey:KEY,Authorization:"Bearer "+await tok(),"Content-Type":"application/json"},h||{}),body:b===undefined?undefined:JSON.stringify(b)});
+ if(r.status==401){store(null);throw new Error("auth")}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(x){}
+ if(!r.ok)throw new Error((j&&(j.message||j.hint))||"Erreur "+r.status);return j}
+async function all(p){let o=[],i=0;for(;;){const r=await api("GET",p,undefined,{Range:i+"-"+(i+999),"Range-Unit":"items"});o=o.concat(r);if(r.length<1000)return o;i+=1000}}
+async function myRole(){const r=await api("GET","profiles?select=role&user_id=eq."+AU.uid);return r[0]?r[0].role:null}
+function loginView(msg){
+ $("#v").innerHTML=`<div class="card" style="max-width:380px;margin:40px auto"><h2>Connexion</h2><label class="mute" for="em">Adresse e-mail</label><br><input id="em" type="email" autocomplete="username" class="full"><br><br><label class="mute" for="pw">Mot de passe</label><br><input id="pw" type="password" autocomplete="current-password" class="full"><div class="err" id="er">${e(msg||"")}</div><button class="main full" id="go">Se connecter</button></div>`;
+ const go=async()=>{$("#er").textContent="";$("#go").disabled=true;try{await auth({email:$("#em").value.trim(),password:$("#pw").value},"password");start()}catch(x){$("#er").textContent=x.message;$("#go").disabled=false}};
+ $("#go").onclick=go;$("#pw").onkeydown=x=>{if(x.key=="Enter")go()}}
+function logout(){store(null);loginView()}
+
+const S={tab:"home",members:[],seances:[],pts:{},q:"",sort:"pct",sel:null,q3:"",log:[]};
+const F=[["nom_complet","Nom complet"],["appellation","Appellation (prénom d’usage)"],["classe","Classe"],["date_naissance","Date de naissance","date"],["annee_adhesion","Année d’adhésion","number"],["adresse","Adresse"],["nom_pere","Père"],["contact_pere","Téléphone du père"],["nom_mere","Mère"],["contact_mere","Téléphone de la mère"],["tuteur","Tuteur(trice)"],["contact_tuteur","Téléphone du tuteur"]];
+const ap=m=>m.appellation||m.nom_complet||"Sans nom";
+const mem=n=>S.members.find(m=>m.numero==n)||{numero:n,appellation:"?",nom_complet:"?"};
+const done=()=>S.seances.filter(s=>s.statut=="done").sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.created_at||"")<(b.created_at||"")?-1:1);
+const stt=(s,n)=>(S.pts[s.id]||{})[n]||"A";
+const cnt=s=>{let P=0,R=0;S.members.forEach(m=>{const v=stt(s,m.numero);v=="P"?P++:v=="R"&&R++});return{P,R,A:S.members.length-P-R}};
+const pct=s=>S.members.length?Math.round((cnt(s).P+cnt(s).R)/S.members.length*100):0;
+const mst=m=>{let P=0,R=0,A=0;const D=done();D.forEach(s=>{const v=stt(s,m.numero);v=="P"?P++:v=="R"?R++:A++});return{P,R,A,pct:D.length?Math.round((P+R)/D.length*100):0}};
+async function start(){
+ if(!AU)return loginView();
+ try{
+  if(await myRole()!="superadmin"){$("#v").innerHTML=`<div class="card"><b>Accès réservé au SuperAdmin.</b><p class="mute">Ce compte n’a pas les droits nécessaires.</p><button onclick="logout()">Se déconnecter</button></div>`;return}
+  $("#v").innerHTML=`<div class="card mute">Chargement des données…</div>`;await loadAll();render();
+ }catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):($("#v").innerHTML=`<div class="card"><b>Erreur de chargement.</b><p class="mute">${e(x.message)}</p><button onclick="start()">Réessayer</button></div>`)}
+}
+async function loadAll(){
+ const r=await Promise.all([all("members?select=*&order=numero"),all("seances?select=*&order=date.desc,created_at.desc"),all("pointages?select=seance_id,numero,statut")]);
+ S.members=r[0];S.seances=r[1];S.pts={};r[2].forEach(x=>{(S.pts[x.seance_id]=S.pts[x.seance_id]||{})[x.numero]=x.statut});
+}
+async function act(f,ok){try{await f();await loadAll();$("#md").innerHTML="";render();if(ok)toast(ok)}catch(x){if(x.message=="auth")loginView("Session expirée, reconnectez-vous.");else toast("Échec : "+x.message)}}
+const TABS=[["home","Accueil"],["mb","Membres"],["se","Séances"],["lg","Journal"]];
+function render(){
+ $("#nav").innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab==k}" onclick="S.tab='${k}';render()">${l}</button>`).join("");
+ ({home,mb,se,lg})[S.tab]($("#v"));
+}
+function spark(D){const L=D.slice(-8);return `<svg viewBox="0 0 ${Math.max(L.length,4)*40} 72" width="100%" role="img" aria-label="Taux de présence">${L.map((s,i)=>{const p=pct(s),h=p*.46;return `<rect class="fP" x="${8+i*40}" y="${54-h}" width="26" height="${h}" rx="3"/><text x="${21+i*40}" y="${50-h}" text-anchor="middle">${p}</text><text x="${21+i*40}" y="68" text-anchor="middle">${ds(s.date)}</text>`}).join("")}</svg>`}
+function home(v){
+ const D=done();
+ if(!D.length){v.innerHTML=`<div class="card"><b>Aucune séance validée pour l’instant.</b><p class="mute">Les statistiques apparaîtront après le premier pointage d’un administrateur, ou ajoutez une séance passée dans l’onglet Séances.</p></div>`;return}
+ const P=D.map(pct),avg=Math.round(P.reduce((a,x)=>a+x,0)/P.length),last=D[D.length-1],c=cnt(last),l=P[P.length-1];
+ const risk=S.members.map(m=>({m,...mst(m)})).sort((x,y)=>x.pct-y.pct).slice(0,5);
+ const tR=D.reduce((a,s)=>a+cnt(s).R,0),tA=D.reduce((a,s)=>a+cnt(s).A,0);
+ v.innerHTML=`<div class="kpis"><div class="card"><b>${avg}%</b><span class="mute">Présence moyenne (P + R)</span></div><div class="card"><b>${l}%</b><span class="mute">Dernière séance (${l-avg>=0?"+":""}${l-avg} pt)</span></div><div class="card"><b>${tR}</b><span class="mute">Retards au total</span></div><div class="card"><b>${tA}</b><span class="mute">Absences au total</span></div></div>
+ <div class="card"><h2>Dernière séance : ${e(fd(last.date))}, ${e(last.lieu)}</h2><div class="chips"><div class="cP"><b>${c.P}</b>Présents</div><div class="cR"><b>${c.R}</b>Retards</div><div class="cA"><b>${c.A}</b>Absents</div></div><h3>Présence par séance</h3>${spark(D)}</div>
+ <div class="card"><h2>Membres à suivre</h2>${risk.map(x=>`<div class="row" style="cursor:pointer" onclick="fiche(${x.m.numero})"><span><b>N° ${x.m.numero}</b> ${e(ap(x.m))}<br><span class="mute">${x.A} absence(s), ${x.R} retard(s)</span></span><span class="bd ${x.pct<50?"bA":"bR"}">${x.pct}%</span></div>`).join("")}</div>`;
+}
+function mb(v){
+ v.innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="Numéro ou nom" value="${e(S.q)}" aria-label="Rechercher"><select id="so" aria-label="Trier"><option value="pct">Assiduité (du plus bas)</option><option value="num">Numéro</option><option value="A">Absences</option><option value="R">Retards</option></select><button class="main" onclick="formM()">Ajouter un membre</button></div><div class="mute" id="mc"></div><div class="sc" id="mt"></div></div>`;
+ $("#so").value=S.sort;$("#q").oninput=x=>{S.q=x.target.value;drawM()};$("#so").onchange=x=>{S.sort=x.target.value;drawM()};drawM();
+}
+function drawM(){
+ const q=S.q.toLowerCase().trim();
+ const L=S.members.filter(m=>!q||String(m.numero)==q||m.nom_complet.toLowerCase().includes(q)||m.appellation.toLowerCase().includes(q)).map(m=>({m,...mst(m)}));
+ L.sort(S.sort=="num"?(a,b)=>a.m.numero-b.m.numero:S.sort=="pct"?(a,b)=>a.pct-b.pct:(a,b)=>b[S.sort]-a[S.sort]);
+ $("#mc").textContent=L.length+" membre(s)";
+ $("#mt").innerHTML=`<table><thead><tr><th>N°</th><th>Appellation</th><th>Nom complet</th><th>Classe</th><th>Assiduité</th><th>P</th><th>R</th><th>A</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.m.numero}</td><td>${e(ap(x.m))}</td><td>${e(x.m.nom_complet)}</td><td>${e(x.m.classe)}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${x.pct}%"></i></div>${x.pct}%</div></td><td>${x.P}</td><td>${x.R}</td><td>${x.A}</td><td><button onclick="fiche(${x.m.numero})">Fiche</button> <button onclick="formM(${x.m.numero})">Modifier</button></td></tr>`).join("")||`<tr><td colspan="9" class="mute">Aucun membre ne correspond.</td></tr>`}</tbody></table>`;
+}
+function fiche(n){const m=mem(n),x=mst(m),D=done(),f=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR"):"";
+ $("#md").innerHTML=`<div class="modal" onclick="if(event.target==this)$('#md').innerHTML=''"><div class="card" role="dialog" aria-label="Fiche du membre"><h2>N° ${e(m.numero)} · ${e(m.nom_complet||ap(m))}</h2><p class="mute">Appellation : ${e(ap(m))}. Assiduité ${x.pct}% (${x.P} P, ${x.R} R, ${x.A} A).</p>
+ <div class="dots" aria-label="Historique">${D.slice(-16).map(s=>`<span class="b${stt(s,n)}" title="${e(fd(s.date))}">${stt(s,n)}</span>`).join("")}</div><br>
+ <dl class="fl">${[["Classe",m.classe],["Naissance",f(m.date_naissance)],["Année d’adhésion",m.annee_adhesion],["Adresse",m.adresse],["Père",[m.nom_pere,m.contact_pere].filter(Boolean).join(", ")],["Mère",[m.nom_mere,m.contact_mere].filter(Boolean).join(", ")],["Tuteur",[m.tuteur,m.contact_tuteur].filter(Boolean).join(", ")]].map(([k,y])=>`<dt>${k}</dt><dd>${e(y)||"—"}</dd>`).join("")}</dl>
+ <div class="tools" style="margin-top:12px"><button onclick="$('#md').innerHTML=''">Fermer</button><button class="main" onclick="formM(${n})">Modifier</button></div></div></div>`}
+function formM(n){
+ const m=n?mem(n):{numero:Math.max(0,...S.members.map(x=>x.numero))+1};
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Membre"><h2>${n?"Modifier le membre":"Nouveau membre"}</h2><label class="mute" for="f_numero">N°</label><br><input id="f_numero" type="number" min="1" value="${e(m.numero)}" class="full">${F.map(([k,l,t])=>`<br><label class="mute" for="f_${k}">${l}</label><br><input id="f_${k}" type="${t||"text"}" value="${e(m[k])}" class="full">`).join("")}<div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveM(${n||"null"})">Enregistrer</button>${n?`<button onclick="askDel(${n})" style="color:var(--a)">Supprimer</button>`:""}</div></div></div>`}
+function saveM(old){
+ const g=k=>$("#f_"+k).value.trim(),o={},n=parseInt(g("numero"),10);
+ F.forEach(([k,l,t])=>{o[k]=t=="date"?(g(k)||null):t=="number"?(g(k)?parseInt(g(k),10):null):g(k)});
+ if(!n||n<1)return toast("Le numéro est obligatoire.");
+ if(!o.nom_complet&&!o.appellation)return toast("Renseignez au moins le nom ou l’appellation.");
+ if(S.members.some(m=>m.numero==n&&m.numero!=old))return toast("Ce numéro est déjà attribué à un autre membre.");
+ o.numero=n;
+ act(()=>old?api("PATCH","members?numero=eq."+old,o):api("POST","members",o),old?"Membre modifié.":"Membre ajouté.");
+}
+function askDel(n){const m=mem(n);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer ce membre ?</h2><p>N° ${e(m.numero)} · ${e(m.nom_complet||ap(m))}. Sa fiche et tous ses pointages seront supprimés. Cette action est définitive.</p><div class="tools"><button onclick="formM(${n})">Retour</button><button class="main" onclick="delM(${n})">Supprimer</button></div></div></div>`}
+function delM(n){act(()=>api("DELETE","members?numero=eq."+n),"Membre supprimé.")}
+
+function se(v){
+ const L=S.seances,s=L.find(x=>x.id==S.sel)||L[0];
+ if(!s){v.innerHTML=`<div class="card"><b>Aucune séance.</b><p class="mute">Ajoutez une séance passée ou attendez le premier pointage.</p><button class="main" onclick="formS()">Ajouter une séance</button></div>`;return}
+ const q=S.q3.toLowerCase().trim(),n=cnt(s);
+ v.innerHTML=`<div class="tools"><button class="main" onclick="formS()">Ajouter une séance</button><button onclick="csv()">Exporter les données (CSV)</button></div>
+ <div class="lay"><div>${L.map(x=>`<button class="sl ${x.id==s.id?"on":""}" onclick="S.sel='${x.id}';render()"><b>${e(fd(x.date))}</b><br><span class="mute">${e(x.lieu)}, ${pct(x)}% présents${x.statut=="open"?" · en cours":""}</span></button>`).join("")}</div>
+ <div class="card" style="margin-top:0"><h2>${e(s.lieu)}, ${e(fd(s.date))}</h2><div class="tools"><button onclick="formS('${s.id}')">Modifier la séance</button><button onclick="askDelS('${s.id}')" style="color:var(--a)">Supprimer</button></div>
+ <p class="mute">${n.P} présents, ${n.R} retards, ${n.A} absents. Corrigez un statut : la modification est inscrite au journal.</p>
+ <input type="search" placeholder="Numéro ou nom, puis Entrée" value="${e(S.q3)}" onchange="S.q3=this.value;render()" aria-label="Rechercher un membre"><br><br>
+ <div class="sc"><table><thead><tr><th>N°</th><th>Appellation</th><th>Nom complet</th><th>Statut</th></tr></thead><tbody>${S.members.filter(m=>!q||String(m.numero)==q||m.nom_complet.toLowerCase().includes(q)||m.appellation.toLowerCase().includes(q)).map(m=>{const c=stt(s,m.numero);return `<tr><td>${m.numero}</td><td>${e(ap(m))}</td><td>${e(m.nom_complet)}</td><td><select aria-label="Statut de ${e(ap(m))}" onchange="setS('${s.id}',${m.numero},this.value)">${["P","R","A"].map(y=>`<option ${c==y?"selected":""}>${y}</option>`).join("")}</select></td></tr>`}).join("")}</tbody></table></div></div></div>`;
+}
+function setS(sid,n,val){(S.pts[sid]=S.pts[sid]||{})[n]=val;
+ act(()=>api("POST","pointages?on_conflict=seance_id,numero",{seance_id:sid,numero:n,statut:val,auto:false},{Prefer:"resolution=merge-duplicates,return=minimal"}),"Statut modifié et inscrit au journal.")}
+function formS(id){const s=id?S.seances.find(x=>x.id==id):{date:new Date().toISOString().slice(0,10),lieu:"Salle principale"};
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Séance"><h2>${id?"Modifier la séance":"Nouvelle séance"}</h2><label class="mute" for="s_d">Date</label><br><input id="s_d" type="date" value="${e(s.date)}" class="full"><br><label class="mute" for="s_l">Lieu</label><br><input id="s_l" value="${e(s.lieu)}" class="full">${id?"":`<p class="mute">Tous les membres sont d’abord marqués absents. Corrigez ensuite les statuts dans la liste.</p>`}<div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveS(${id?`'${id}'`:"null"})">Enregistrer</button></div></div></div>`}
+function saveS(id){const d=$("#s_d").value,l=$("#s_l").value.trim();if(!d||!l)return toast("Renseignez la date et le lieu.");
+ act(async()=>{if(id)await api("PATCH","seances?id=eq."+id,{date:d,lieu:l});else{const r=await api("POST","seances",{date:d,lieu:l,statut:"done"},{Prefer:"return=representation"});S.sel=r[0].id}},id?"Séance modifiée.":"Séance ajoutée.")}
+function askDelS(id){const s=S.seances.find(x=>x.id==id);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer cette séance ?</h2><p>${e(fd(s.date))}, ${e(s.lieu)}. Tous ses pointages seront supprimés. Cette action est définitive.</p><div class="tools"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="delS('${id}')">Supprimer</button></div></div></div>`}
+function delS(id){S.sel=null;act(()=>api("DELETE","seances?id=eq."+id),"Séance supprimée.")}
+async function lg(v){
+ v.innerHTML=`<div class="card mute">Chargement du journal…</div>`;
+ try{const L=await api("GET","corrections?select=*&order=a.desc&limit=300");
+  v.innerHTML=`<div class="card"><h2>Journal des corrections</h2>${L.length?`<div class="sc"><table><thead><tr><th>Date</th><th>Séance</th><th>Membre</th><th>Modification</th></tr></thead><tbody>${L.map(l=>{const s=S.seances.find(x=>x.id==l.seance_id);return `<tr><td>${new Date(l.a).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${s?e(ds(s.date)+", "+s.lieu):"—"}</td><td>N° ${e(l.numero)} ${e(ap(mem(l.numero)))}</td><td>${e(l.ancien)} → ${e(l.nouveau)}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="mute">Aucune correction pour l’instant.</p>`}</div>`}
+ catch(x){x.message=="auth"?loginView("Session expirée."):v.innerHTML=`<div class="card">Erreur : ${e(x.message)}</div>`}
+}
+function csv(){
+ const rows=[["Date","Lieu","N°","Nom complet","Appellation","Statut"]];
+ done().forEach(s=>S.members.forEach(m=>rows.push([s.date,s.lieu,m.numero,m.nom_complet,ap(m),stt(s,m.numero)])));
+ const q=c=>'"'+String(c).replace(/"/g,'""')+'"';
+ const b=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(";")).join("\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="presences.csv";a.click();
+}
+start();
+</script></body></html>

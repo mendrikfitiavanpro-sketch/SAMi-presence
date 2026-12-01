@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Pointage</title><meta name="robots" content="noindex"><style>
+:root{box-sizing:border-box;--bg:#f3f5f2;--surf:#fff;--ink:#16211c;--mute:#5d6b64;--line:#d9e0dc;--p:#1f7a4d;--pbg:#dff2e6;--r:#b86a00;--rbg:#fbebd0;--a:#b3382c;--abg:#f9dfdb;--acc:#16211c;--accink:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111815;--surf:#1a2420;--ink:#eef3f0;--mute:#9aa9a1;--line:#2b3832;--p:#5fd394;--pbg:#183a29;--r:#f0b04d;--rbg:#41301a;--a:#ff8f82;--abg:#432220;--acc:#eef3f0;--accink:#111815}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px;color:var(--mute);font-weight:600}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+button,input,select{font:inherit;color:var(--ink)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:8px 13px;min-height:42px}
+button:disabled{opacity:.55;cursor:not-allowed;background:var(--line);color:var(--mute)}
+input,select{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);max-width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+.main{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.full{width:100%}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+nav{display:flex;gap:6px;margin:10px 0;overflow-x:auto}nav button{white-space:nowrap}nav button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.kpis .card{margin:0}.kpis b,.big{display:block;font-size:32px;line-height:1.1;font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.chips div{border-radius:10px;padding:8px;text-align:center}.chips b{display:block;font-size:24px;line-height:1}
+.cP,.bP{background:var(--pbg);color:var(--p)}.cR,.bR{background:var(--rbg);color:var(--r)}.cA,.bA{background:var(--abg);color:var(--a)}
+.bd{display:inline-block;min-width:30px;text-align:center;border-radius:7px;padding:2px 7px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.bar{height:9px;border-radius:5px;background:var(--line);min-width:70px;overflow:hidden}.bar i{display:block;height:100%;background:var(--p)}
+.disp{font-size:34px;font-weight:700;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surf);margin:8px 0;min-height:64px;letter-spacing:4px}
+.disp.ph{font-size:16px;font-weight:400;color:var(--mute);letter-spacing:0;line-height:44px}
+.res{display:flex;justify-content:space-between;align-items:center;min-height:84px;margin:8px 0}.chk{width:72px;font-size:30px;padding:0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.pad button{font-size:24px;font-weight:600;min-height:60px}
+.top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}.top .chip{border-radius:10px;padding:8px;text-align:center}.top b{display:block;font-size:24px;line-height:1}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:420px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;height:40px}th{font-size:13px;color:var(--mute);font-weight:600}
+tr.clk{cursor:pointer}tr.clk:hover{background:var(--bg)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tools input{flex:1;min-width:170px}
+.lay{display:grid;grid-template-columns:250px 1fr;gap:12px}@media(max-width:760px){.lay{grid-template-columns:1fr}}
+.sl{display:block;width:100%;text-align:left;margin-bottom:6px}.sl.on{border-color:var(--p);background:var(--pbg)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.modal .card{max-width:480px;width:100%;max-height:90vh;overflow:auto}
+.fl{display:grid;grid-template-columns:120px 1fr;gap:4px 10px}.fl dt{color:var(--mute)}.fl dd{margin:0}
+.dots{display:flex;gap:4px;flex-wrap:wrap}.dots span{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;font-weight:700;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc);color:var(--accink);padding:10px 16px;border-radius:10px;z-index:30;max-width:90%}
+svg text{fill:var(--mute);font-size:11px}.fP{fill:var(--p)}
+.err{color:var(--a);margin:8px 0}
+</style></head><body><div class="wrap"><h1>Pointage</h1><main id="v"></main></div><div id="ts"></div>
+<script>
+const SB="https://hwzlpkswspvvmqrpftzz.supabase.co",KEY="sb_publishable_YyxnogelYqmc_IMAAg3A6Q_8fd9tMTQ";
+const $=s=>document.querySelector(s);
+const e=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+const fd=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const ds=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"});
+const toast=t=>{$("#ts").innerHTML=`<div class="toast" role="status">${e(t)}</div>`;setTimeout(()=>$("#ts").innerHTML="",3500)};
+let AU=null;try{AU=JSON.parse(localStorage.getItem("sbauth")||"null")}catch(x){}
+const store=a=>{AU=a;try{a?localStorage.setItem("sbauth",JSON.stringify(a)):localStorage.removeItem("sbauth")}catch(x){}};
+async function auth(body,grant){
+ const r=await fetch(SB+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||"Connexion impossible");
+ store({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+j.expires_in*1000-60000,uid:j.user.id,email:j.user.email});return AU}
+async function tok(){if(!AU)throw new Error("auth");if(Date.now()>AU.exp){try{await auth({refresh_token:AU.refresh_token},"refresh_token")}catch(x){store(null);throw new Error("auth")}}return AU.access_token}
+async function api(m,p,b,h){
+ const r=await fetch(SB+"/rest/v1/"+p,{method:m,headers:Object.assign({apikey:KEY,Authorization:"Bearer "+await tok(),"Content-Type":"application/json"},h||{}),body:b===undefined?undefined:JSON.stringify(b)});
+ if(r.status==401){store(null);throw new Error("auth")}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(x){}
+ if(!r.ok)throw new Error((j&&(j.message||j.hint))||"Erreur "+r.status);return j}
+async function all(p){let o=[],i=0;for(;;){const r=await api("GET",p,undefined,{Range:i+"-"+(i+999),"Range-Unit":"items"});o=o.concat(r);if(r.length<1000)return o;i+=1000}}
+async function myRole(){const r=await api("GET","profiles?select=role&user_id=eq."+AU.uid);return r[0]?r[0].role:null}
+function loginView(msg){
+ $("#v").innerHTML=`<div class="card" style="max-width:380px;margin:40px auto"><h2>Connexion</h2><label class="mute" for="em">Adresse e-mail</label><br><input id="em" type="email" autocomplete="username" class="full"><br><br><label class="mute" for="pw">Mot de passe</label><br><input id="pw" type="password" autocomplete="current-password" class="full"><div class="err" id="er">${e(msg||"")}</div><button class="main full" id="go">Se connecter</button></div>`;
+ const go=async()=>{$("#er").textContent="";$("#go").disabled=true;try{await auth({email:$("#em").value.trim(),password:$("#pw").value},"password");start()}catch(x){$("#er").textContent=x.message;$("#go").disabled=false}};
+ $("#go").onclick=go;$("#pw").onkeydown=x=>{if(x.key=="Enter")go()}}
+function logout(){store(null);loginView()}
+
+const S={roster:[],open:null,marks:[],num:"",modal:false,recap:null,pend:0};
+const ap=n=>{const m=S.roster.find(x=>x.numero==n);return m?m.appellation:"?"};
+async function start(){
+ if(!AU)return loginView();
+ try{
+  if(!(await myRole())){$("#v").innerHTML=`<div class="card"><b>Accès refusé.</b><p class="mute">Ce compte n’a pas de rôle attribué. Contactez le SuperAdmin.</p><button onclick="logout()">Se déconnecter</button></div>`;return}
+  S.roster=await all("roster?select=numero,appellation&order=numero");await loadOpen();render();
+ }catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):fail(x)}
+}
+function fail(x){$("#v").innerHTML=`<div class="card"><b>Erreur de chargement.</b><p class="mute">${e(x.message)}</p><button onclick="start()">Réessayer</button></div>`}
+async function loadOpen(){
+ const s=await api("GET","seances?select=*&statut=eq.open&limit=1");S.open=s[0]||null;
+ S.marks=S.open?await api("GET","pointages?select=numero,statut,pointe_a&order=pointe_a.desc&seance_id=eq."+S.open.id):[];
+}
+async function act(f){try{await f()}catch(x){if(x.message=="auth")loginView("Session expirée, reconnectez-vous.");else{toast("Échec : "+x.message);try{await loadOpen()}catch(y){}render()}}}
+function render(){
+ const v=$("#v"),o=S.open;
+ if(!o&&S.recap){const r=S.recap,L=k=>r.rows.filter(x=>x.statut==k).map(x=>e(ap(x.numero))).join(", ")||"Aucun",c=k=>r.rows.filter(x=>x.statut==k).length;
+  v.innerHTML=`<h2>Récapitulatif</h2><p class="mute">${e(r.s.lieu)}, ${e(fd(r.s.date))}. Enregistré dans la base.</p><div class="chips"><div class="cP"><b>${c("P")}</b>P</div><div class="cR"><b>${c("R")}</b>R</div><div class="cA"><b>${c("A")}</b>A</div></div><div class="card"><b>Présents</b><div class="mute">${L("P")}</div></div><div class="card"><b>Retards</b><div class="mute">${L("R")}</div></div><div class="card"><b>Absents</b><div class="mute">${L("A")}</div></div><button class="main full" onclick="S.recap=null;render()">Nouveau rassemblement</button>`;return}
+ if(!o){v.innerHTML=`<h2>Nouveau rassemblement</h2><div class="card"><label class="mute" for="dt">Date</label><br><input id="dt" type="date" value="${new Date().toISOString().slice(0,10)}"><br><br><label class="mute" for="lx">Lieu</label><br><input id="lx" value="Salle principale" class="full"><br><br><button class="main full" onclick="create()">Commencer le pointage</button></div>`;return}
+ const P=S.marks.filter(x=>x.statut=="P").length,R=S.marks.filter(x=>x.statut=="R").length;
+ const m=S.num?S.roster.find(x=>x.numero==+S.num):null,k=m&&S.marks.find(x=>x.numero==m.numero);
+ const rows=[0,1,2,3,4].map(i=>{const x=S.marks[i];return x?`<tr><td>${x.numero}</td><td>${e(ap(x.numero))}</td><td><span class="bd b${x.statut}">${x.statut}</span></td><td>${hm(x.pointe_a)}</td></tr>`:"<tr><td></td><td></td><td></td><td></td></tr>"}).join("");
+ v.innerHTML=`<div class="hd"><div><h2 style="margin:0">${e(o.lieu)}</h2><div class="mute">${e(fd(o.date))}</div></div><button onclick="logout()">Déconnexion</button></div>
+ <div class="top"><div class="chip cP"><b>${P}</b>Présents</div><div class="chip cR"><b>${R}</b>Retards</div><button onclick="late()" ${o.retard_a?"disabled":""}><span style="font-size:18px;font-weight:600">Retard</span>${o.retard_a?`<br><span class="mute">dès ${hm(o.retard_a)}</span>`:""}</button></div>
+ <div class="disp ${S.num?"":"ph"}" aria-live="polite">${S.num?e(S.num):"Saisissez le numéro du membre"}</div>
+ ${S.num?(m?`<div class="card res"><div><b>N° ${m.numero}</b><br><span class="mute">${e(m.appellation)}</span></div>${k?`<button onclick="undo(${m.numero})">Déjà pointé ${k.statut} · Annuler</button>`:`<button class="main chk" aria-label="${o.retard_a?"Pointer en retard":"Pointer présent"}" onclick="tap(${m.numero})">✓</button>`}</div>`:`<div class="card res">Aucun membre ne porte ce numéro.</div>`):`<div class="card res mute">Le membre apparaîtra ici.</div>`}
+ <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button onclick="key('${d}')">${d}</button>`).join("")}<button onclick="key('c')" aria-label="Tout effacer">C</button><button onclick="key('0')">0</button><button onclick="key('x')" aria-label="Effacer un chiffre">⌫</button></div>
+ <div class="card"><b>Derniers pointages</b><div class="sc"><table><thead><tr><th>N°</th><th>Appellation</th><th>Statut</th><th>Heure</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+ <button class="main full" onclick="S.modal=true;render()">Valider le rassemblement</button>
+ ${S.modal?`<div class="modal"><div class="card"><h2>Valider le rassemblement ?</h2><p>${S.roster.length-P-R} membre(s) non pointé(s) seront enregistrés comme <b>Absents (A)</b>. Seul le SuperAdmin pourra ensuite modifier la liste.</p><div class="tools"><button onclick="S.modal=false;render()">Retour</button><button class="main" onclick="validate()">Valider</button></div></div></div>`:""}`;
+}
+function create(){act(async()=>{const d=$("#dt").value,l=$("#lx").value.trim();if(!d||!l)return toast("Renseignez la date et le lieu.");
+ const r=await api("POST","seances",{date:d,lieu:l},{Prefer:"return=representation"});S.open=r[0];S.marks=[];render()})}
+function key(d){S.num=d=="c"?"":d=="x"?S.num.slice(0,-1):(S.num+d).slice(0,4);render()}
+function tap(n){const o=S.open,st=o.retard_a?"R":"P";S.marks.unshift({numero:n,statut:st,pointe_a:new Date().toISOString()});S.num="";render();
+ S.pend++;act(()=>api("POST","pointages",{seance_id:o.id,numero:n,statut:st})).finally(()=>S.pend--)}
+function undo(n){const o=S.open;S.marks=S.marks.filter(x=>x.numero!=n);S.num="";render();
+ S.pend++;act(()=>api("DELETE","pointages?seance_id=eq."+o.id+"&numero=eq."+n)).finally(()=>S.pend--)}
+function late(){const o=S.open;if(o.retard_a)return;o.retard_a=new Date().toISOString();render();act(()=>api("PATCH","seances?id=eq."+o.id,{retard_a:o.retard_a}))}
+function validate(){act(async()=>{const o=S.open;S.modal=false;await api("POST","rpc/valider_seance",{p_id:o.id});
+ const rows=await all("pointages?select=numero,statut&seance_id=eq."+o.id);S.recap={s:o,rows};S.open=null;S.marks=[];render()})}
+setInterval(()=>{if(S.open&&!S.pend&&!S.modal&&AU)api("GET","pointages?select=numero,statut,pointe_a&order=pointe_a.desc&seance_id=eq."+S.open.id).then(r=>{if(!S.pend&&JSON.stringify(r)!=JSON.stringify(S.marks)){S.marks=r;render()}}).catch(()=>{})},12000);
+start();
+</script></body></html>
