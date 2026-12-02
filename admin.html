@@ -1,43 +1,73 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Pointage</title><meta name="robots" content="noindex"><style>
-:root{box-sizing:border-box;--bg:#f3f5f2;--surf:#fff;--ink:#16211c;--mute:#5d6b64;--line:#d9e0dc;--p:#1f7a4d;--pbg:#dff2e6;--r:#b86a00;--rbg:#fbebd0;--a:#b3382c;--abg:#f9dfdb;--acc:#16211c;--accink:#fff}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111815;--surf:#1a2420;--ink:#eef3f0;--mute:#9aa9a1;--line:#2b3832;--p:#5fd394;--pbg:#183a29;--r:#f0b04d;--rbg:#41301a;--a:#ff8f82;--abg:#432220;--acc:#eef3f0;--accink:#111815}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.wrap{max-width:1040px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px;color:var(--mute);font-weight:600}
-.mute{color:var(--mute);font-size:14px}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Pointage</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0f1c26"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light;--ink:#0f1c26;--bg:#eef3f7;--card:#fff;--line:#d8e2ea;--mute:#566877;--blue:#32769d;--bluebg:#e3eff6;--onblue:#fff;--p:#1c8a5a;--pbg:#dcf3e8;--r:#a86400;--rbg:#fdecc8;--a:#c4463a;--abg:#fbe2de;--side:#0f1c26;--sh:0 1px 2px rgba(15,28,38,.06),0 8px 24px rgba(15,28,38,.06)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e8f0f5;--bg:#0a131a;--card:#111e28;--line:#223341;--mute:#8fa3b2;--blue:#5aa6d1;--bluebg:#16303f;--onblue:#06131c;--p:#4fd49a;--pbg:#123626;--r:#f0b04d;--rbg:#3a2c12;--a:#ff8f82;--abg:#3d1f1c;--side:#070f15;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;line-height:1.15}h2{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:0 0 8px}h3{font-size:14px;margin:16px 0 8px;color:var(--mute);font-weight:700}
+.mute{color:var(--mute);font-size:14px}.full{width:100%}
+.script{font-family:Caveat,"Segoe Script","Brush Script MT",cursive;font-weight:700;font-size:38px;line-height:1;color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:var(--sh)}
 button,input,select{font:inherit;color:var(--ink)}
-button{cursor:pointer;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:8px 13px;min-height:42px}
-button:disabled{opacity:.55;cursor:not-allowed;background:var(--line);color:var(--mute)}
-input,select{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);max-width:100%}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--p);outline-offset:2px}
-.main{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
-.full{width:100%}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-nav{display:flex;gap:6px;margin:10px 0;overflow-x:auto}nav button{white-space:nowrap}nav button[aria-selected=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.kpis .card{margin:0}.kpis b,.big{display:block;font-size:32px;line-height:1.1;font-weight:700}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.chips div{border-radius:10px;padding:8px;text-align:center}.chips b{display:block;font-size:24px;line-height:1}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 15px;min-height:44px;transition:transform .08s,background .15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:not-allowed;background:var(--line);color:var(--mute)}
+input,select{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);max-width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.main{background:var(--blue);color:var(--onblue);border-color:var(--blue);font-weight:700}
+.lb{display:block;margin:14px 0 5px;font-size:13px;font-weight:700;color:var(--mute)}
+.err{color:var(--a);margin:10px 0;min-height:1em;font-size:14px}
+.logo{width:42px;height:42px;border-radius:12px;display:block}.logo.big{width:84px;height:84px;border-radius:22px;margin:0 auto 10px}
+.login{min-height:80vh;display:grid;place-items:center}.lc{width:100%;max-width:390px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 24px;box-shadow:var(--sh);text-align:center}.lc .lb,.lc input{text-align:left}.lc .script{font-size:46px}
+.page{max-width:1080px;margin:0 auto;padding:22px 18px 40px}body:not(.in) .topbar,body:not(.in) .tabbar,body:not(.in) .side{display:none}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--side);color:#fff}
+.topbar .logo{width:36px;height:36px;border-radius:10px}.topbar b{font-size:17px}.topbar .mute{color:#9fb4c3;display:block;font-size:12px;line-height:1.1}
+.ad .page{max-width:640px;padding-bottom:100px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font-size:12px;font-weight:700;color:var(--mute);min-height:52px;border-radius:14px}.tab[aria-current=true]{color:var(--blue);background:var(--bluebg)}
+.ph{margin-bottom:10px}.who{display:flex;align-items:center;gap:12px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:hsl(var(--h) 45% 86%);color:hsl(var(--h) 55% 25%)}
+@media (prefers-color-scheme:dark){.av{background:hsl(var(--h) 30% 24%);color:hsl(var(--h) 60% 82%)}}
+.chips,.top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.chips div,.top .chip{border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;font-weight:600}.chips b,.top b{display:block;font-size:26px;line-height:1.1;font-weight:800}
+.top button{height:100%;font-weight:800;font-size:17px;border-radius:14px}
 .cP,.bP{background:var(--pbg);color:var(--p)}.cR,.bR{background:var(--rbg);color:var(--r)}.cA,.bA{background:var(--abg);color:var(--a)}
-.bd{display:inline-block;min-width:30px;text-align:center;border-radius:7px;padding:2px 7px;font-weight:700}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
-.bar{height:9px;border-radius:5px;background:var(--line);min-width:70px;overflow:hidden}.bar i{display:block;height:100%;background:var(--p)}
-.disp{font-size:34px;font-weight:700;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surf);margin:8px 0;min-height:64px;letter-spacing:4px}
-.disp.ph{font-size:16px;font-weight:400;color:var(--mute);letter-spacing:0;line-height:44px}
-.res{display:flex;justify-content:space-between;align-items:center;min-height:84px;margin:8px 0}.chk{width:72px;font-size:30px;padding:0}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.pad button{font-size:24px;font-weight:600;min-height:60px}
-.top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}.top .chip{border-radius:10px;padding:8px;text-align:center}.top b{display:block;font-size:24px;line-height:1}
-.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:420px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;height:40px}th{font-size:13px;color:var(--mute);font-weight:600}
-tr.clk{cursor:pointer}tr.clk:hover{background:var(--bg)}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tools input{flex:1;min-width:170px}
-.lay{display:grid;grid-template-columns:250px 1fr;gap:12px}@media(max-width:760px){.lay{grid-template-columns:1fr}}
-.sl{display:block;width:100%;text-align:left;margin-bottom:6px}.sl.on{border-color:var(--p);background:var(--pbg)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.modal .card{max-width:480px;width:100%;max-height:90vh;overflow:auto}
-.fl{display:grid;grid-template-columns:120px 1fr;gap:4px 10px}.fl dt{color:var(--mute)}.fl dd{margin:0}
-.dots{display:flex;gap:4px;flex-wrap:wrap}.dots span{width:28px;height:28px;display:grid;place-items:center;border-radius:6px;font-weight:700;font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc);color:var(--accink);padding:10px 16px;border-radius:10px;z-index:30;max-width:90%}
-svg text{fill:var(--mute);font-size:11px}.fP{fill:var(--p)}
-.err{color:var(--a);margin:8px 0}
-</style></head><body><div class="wrap"><h1>Pointage</h1><main id="v"></main></div><div id="ts"></div>
+.bd{display:inline-block;min-width:32px;text-align:center;border-radius:8px;padding:2px 8px;font-weight:800}
+.disp{font-size:44px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:18px;background:var(--card);margin:10px 0;min-height:76px;line-height:72px;letter-spacing:6px}
+.disp.ph{font-size:16px;font-weight:600;color:var(--mute);letter-spacing:0}
+.res{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:84px;margin:10px 0}.chk{width:76px;font-size:30px;padding:0;border-radius:16px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}.pad button{font-size:26px;font-weight:800;min-height:64px;border-radius:18px;box-shadow:var(--sh)}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:420px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{font-size:13px;color:var(--mute);font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tools input{flex:1;min-width:170px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.bar{height:9px;border-radius:5px;background:var(--line);min-width:70px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.lay{display:grid;grid-template-columns:260px 1fr;gap:14px}@media(max-width:860px){.lay{grid-template-columns:1fr}}
+.sl{display:block;width:100%;text-align:left;margin-bottom:8px}.sl.on{border-color:var(--blue);background:var(--bluebg)}
+.modal{position:fixed;inset:0;background:rgba(5,12,18,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}.modal .card{max-width:480px;width:100%;max-height:90vh;overflow:auto;margin:0}
+.fl{display:grid;grid-template-columns:120px 1fr;gap:6px 10px}.fl dt{color:var(--mute)}.fl dd{margin:0}
+.dots{display:flex;gap:4px;flex-wrap:wrap}.dots span{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;font-weight:800;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;z-index:50;max-width:90%;box-shadow:var(--sh)}
+svg text{fill:var(--mute);font-size:11px;font-family:inherit}.fP{fill:var(--blue)}
+.hrow{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:2px;text-align:left}.hd8{flex:1;display:flex;flex-direction:column}.stk{display:flex;width:110px;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}.stk i{display:block}.sp{background:var(--p)}.sr{background:var(--r)}.sa{background:var(--a)}.pc{font-weight:800;min-width:42px;text-align:right}
+.hx{padding:12px 14px}.det{border-top:1px solid var(--line);margin-top:10px}.pills{display:flex;flex-wrap:wrap;gap:6px}.pill{border-radius:20px;padding:4px 11px;font-size:13px;font-weight:700}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}.seg button{border:0;background:none;min-height:40px}.seg button[aria-checked=true]{background:var(--blue);color:var(--onblue);font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* SuperAdmin */
+.app{display:grid;grid-template-columns:264px 1fr;min-height:100vh}body:not(.in) .app{display:block}
+.side{background:var(--side);color:#dce8f0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 22px}.brand b{display:block;font-size:19px;color:#fff;font-weight:800}.brand span{font-size:12px;color:#8fa6b6}
+.ng{font-size:12px;font-weight:700;color:#7d95a5;margin:18px 10px 6px}
+.ni{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:12px;color:#c9d9e4;text-decoration:none;font-weight:600;border:0;background:none;min-height:46px;text-align:left;margin-bottom:2px}
+.ni:hover{background:rgba(255,255,255,.07)}.ni[aria-current=true]{background:var(--blue);color:var(--onblue)}
+.sfoot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}.em{font-size:12px;color:#8fa6b6;padding:8px 12px;overflow-wrap:anywhere}
+.mob{display:none}.scrim{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}.mob{display:flex}body:not(.in) .mob{display:none}.side{position:fixed;left:0;top:0;z-index:30;width:270px;transform:translateX(-100%);transition:transform .22s}body.nav .side{transform:none}body.nav .scrim{display:block;position:fixed;inset:0;background:rgba(5,12,18,.55);z-index:25}.toast{bottom:24px}}
+.icon{border:0;background:none;color:#fff;padding:6px;min-height:40px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}@media(max-width:620px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.rg svg .rt{font-size:30px;font-weight:800;fill:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.kpis .card{margin:0}.kpis b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.two2{display:grid;grid-template-columns:3fr 2fr;gap:14px}@media(max-width:860px){.two2{grid-template-columns:1fr}}
+.rk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:8px 0;border-bottom:1px solid var(--line);border-radius:0}.rk>span:nth-child(2){flex:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body class="ad"><header class="topbar"><img src="logo.png" alt="SAMi" class="logo"><div><b>SAMi</b><span class="mute">Pointage des présences</span></div></header><main class="page" id="v"></main><nav class="tabbar" id="tb" aria-label="Navigation"></nav><div id="ts"></div>
 <script>
 const SB="https://hwzlpkswspvvmqrpftzz.supabase.co",KEY="sb_publishable_YyxnogelYqmc_IMAAg3A6Q_8fd9tMTQ";
 const $=s=>document.querySelector(s);
@@ -60,11 +90,31 @@ async function api(m,p,b,h){
  if(!r.ok)throw new Error((j&&(j.message||j.hint))||"Erreur "+r.status);return j}
 async function all(p){let o=[],i=0;for(;;){const r=await api("GET",p,undefined,{Range:i+"-"+(i+999),"Range-Unit":"items"});o=o.concat(r);if(r.length<1000)return o;i+=1000}}
 async function myRole(){const r=await api("GET","profiles?select=role&user_id=eq."+AU.uid);return r[0]?r[0].role:null}
+const IC={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.2 3.5 4.7"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',dl:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19.5h16"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',out:'<path d="M14 4h5a1 1 0 011 1v14a1 1 0 01-1 1h-5M10 16l-4-4 4-4M6 12h10"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const ic=(n,s)=>`<svg width="${s||20}" height="${s||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const av=(n,t)=>`<span class="av" style="--h:${(n*47)%360}">${e(String(t||"?").trim().charAt(0).toUpperCase())}</span>`;
 function loginView(msg){
- $("#v").innerHTML=`<div class="card" style="max-width:380px;margin:40px auto"><h2>Connexion</h2><label class="mute" for="em">Adresse e-mail</label><br><input id="em" type="email" autocomplete="username" class="full"><br><br><label class="mute" for="pw">Mot de passe</label><br><input id="pw" type="password" autocomplete="current-password" class="full"><div class="err" id="er">${e(msg||"")}</div><button class="main full" id="go">Se connecter</button></div>`;
- const go=async()=>{$("#er").textContent="";$("#go").disabled=true;try{await auth({email:$("#em").value.trim(),password:$("#pw").value},"password");start()}catch(x){$("#er").textContent=x.message;$("#go").disabled=false}};
+ document.body.classList.remove("in");
+ $("#v").innerHTML=`<div class="login"><div class="lc"><img src="logo.png" class="logo big" alt="SAMi"><div class="script">Bienvenue</div><p class="mute">Connectez-vous pour continuer.</p><label class="lb" for="em">Adresse e-mail</label><input id="em" type="email" autocomplete="username" class="full"><label class="lb" for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" class="full"><div class="err" id="er" role="alert">${e(msg||"")}</div><button class="main full" id="go">Se connecter</button></div></div>`;
+ const go=async()=>{$("#er").textContent="";$("#go").disabled=true;try{await auth({email:$("#em").value.trim(),password:$("#pw").value},"password");start()}catch(x){$("#er").textContent=x.message=="Invalid login credentials"?"Adresse e-mail ou mot de passe incorrect.":x.message;$("#go").disabled=false}};
  $("#go").onclick=go;$("#pw").onkeydown=x=>{if(x.key=="Enter")go()}}
 function logout(){store(null);loginView()}
+function accountView(v,role){
+ v.innerHTML=`<h1>Mon compte</h1><div class="card"><div class="who">${av(1,AU.email)}<div><b>${e(AU.email)}</b><div class="mute">${role=="superadmin"?"SuperAdmin":"Administrateur"}</div></div></div></div>
+ <div class="card"><h2>Changer le mot de passe</h2><label class="lb" for="p0">Mot de passe actuel</label><input id="p0" type="password" autocomplete="current-password" class="full"><label class="lb" for="p1">Nouveau mot de passe (8 caractères minimum)</label><input id="p1" type="password" autocomplete="new-password" class="full"><label class="lb" for="p2">Confirmer le nouveau mot de passe</label><input id="p2" type="password" autocomplete="new-password" class="full"><div class="err" id="pe" role="alert"></div><button class="main" id="ps">Enregistrer le mot de passe</button></div>
+ <div class="card"><h2>Session</h2><p class="mute">Vous serez déconnecté de cet appareil.</p><button onclick="logout()">${ic("out",18)} Se déconnecter</button></div>`;
+ $("#ps").onclick=async()=>{const a=$("#p0").value,b=$("#p1").value,c=$("#p2").value,er=$("#pe");er.textContent="";
+  if(!a)return er.textContent="Saisissez votre mot de passe actuel.";
+  if(b.length<8)return er.textContent="Le nouveau mot de passe doit contenir au moins 8 caractères.";
+  if(b!=c)return er.textContent="La confirmation ne correspond pas.";
+  if(b==a)return er.textContent="Choisissez un mot de passe différent de l’actuel.";
+  $("#ps").disabled=true;
+  try{await auth({email:AU.email,password:a},"password");
+   const r=await fetch(SB+"/auth/v1/user",{method:"PUT",headers:{apikey:KEY,Authorization:"Bearer "+AU.access_token,"Content-Type":"application/json"},body:JSON.stringify({password:b})});
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.error_description||"Modification impossible");
+   toast("Mot de passe modifié.");["p0","p1","p2"].forEach(i=>$("#"+i).value="")}
+  catch(x){er.textContent=x.message=="Invalid login credentials"?"Le mot de passe actuel est incorrect.":x.message}
+  $("#ps").disabled=false}}
 
 const S={roster:[],open:null,marks:[],num:"",modal:false,recap:null,pend:0};
 const ap=n=>{const m=S.roster.find(x=>x.numero==n);return m?m.appellation:"?"};
@@ -72,7 +122,7 @@ async function start(){
  if(!AU)return loginView();
  try{
   if(!(await myRole())){$("#v").innerHTML=`<div class="card"><b>Accès refusé.</b><p class="mute">Ce compte n’a pas de rôle attribué. Contactez le SuperAdmin.</p><button onclick="logout()">Se déconnecter</button></div>`;return}
-  S.roster=await all("roster?select=numero,appellation&order=numero");await loadOpen();render();
+  S.roster=await all("roster?select=numero,appellation&order=numero");await loadOpen();document.body.classList.add("in");render();
  }catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):fail(x)}
 }
 function fail(x){$("#v").innerHTML=`<div class="card"><b>Erreur de chargement.</b><p class="mute">${e(x.message)}</p><button onclick="start()">Réessayer</button></div>`}
@@ -81,7 +131,7 @@ async function loadOpen(){
  S.marks=S.open?await api("GET","pointages?select=numero,statut,pointe_a&order=pointe_a.desc&seance_id=eq."+S.open.id):[];
 }
 async function act(f){try{await f()}catch(x){if(x.message=="auth")loginView("Session expirée, reconnectez-vous.");else{toast("Échec : "+x.message);try{await loadOpen()}catch(y){}render()}}}
-function render(){
+function renderPt(){
  const v=$("#v"),o=S.open;
  if(!o&&S.recap){const r=S.recap,L=k=>r.rows.filter(x=>x.statut==k).map(x=>e(ap(x.numero))).join(", ")||"Aucun",c=k=>r.rows.filter(x=>x.statut==k).length;
   v.innerHTML=`<h2>Récapitulatif</h2><p class="mute">${e(r.s.lieu)}, ${e(fd(r.s.date))}. Enregistré dans la base.</p><div class="chips"><div class="cP"><b>${c("P")}</b>P</div><div class="cR"><b>${c("R")}</b>R</div><div class="cA"><b>${c("A")}</b>A</div></div><div class="card"><b>Présents</b><div class="mute">${L("P")}</div></div><div class="card"><b>Retards</b><div class="mute">${L("R")}</div></div><div class="card"><b>Absents</b><div class="mute">${L("A")}</div></div><button class="main full" onclick="S.recap=null;render()">Nouveau rassemblement</button>`;return}
@@ -89,10 +139,10 @@ function render(){
  const P=S.marks.filter(x=>x.statut=="P").length,R=S.marks.filter(x=>x.statut=="R").length;
  const m=S.num?S.roster.find(x=>x.numero==+S.num):null,k=m&&S.marks.find(x=>x.numero==m.numero);
  const rows=[0,1,2,3,4].map(i=>{const x=S.marks[i];return x?`<tr><td>${x.numero}</td><td>${e(ap(x.numero))}</td><td><span class="bd b${x.statut}">${x.statut}</span></td><td>${hm(x.pointe_a)}</td></tr>`:"<tr><td></td><td></td><td></td><td></td></tr>"}).join("");
- v.innerHTML=`<div class="hd"><div><h2 style="margin:0">${e(o.lieu)}</h2><div class="mute">${e(fd(o.date))}</div></div><button onclick="logout()">Déconnexion</button></div>
+ v.innerHTML=`<div class="ph"><h1>${e(o.lieu)}</h1><div class="mute">${e(fd(o.date))}</div></div>
  <div class="top"><div class="chip cP"><b>${P}</b>Présents</div><div class="chip cR"><b>${R}</b>Retards</div><button onclick="late()" ${o.retard_a?"disabled":""}><span style="font-size:18px;font-weight:600">Retard</span>${o.retard_a?`<br><span class="mute">dès ${hm(o.retard_a)}</span>`:""}</button></div>
  <div class="disp ${S.num?"":"ph"}" aria-live="polite">${S.num?e(S.num):"Saisissez le numéro du membre"}</div>
- ${S.num?(m?`<div class="card res"><div><b>N° ${m.numero}</b><br><span class="mute">${e(m.appellation)}</span></div>${k?`<button onclick="undo(${m.numero})">Déjà pointé ${k.statut} · Annuler</button>`:`<button class="main chk" aria-label="${o.retard_a?"Pointer en retard":"Pointer présent"}" onclick="tap(${m.numero})">✓</button>`}</div>`:`<div class="card res">Aucun membre ne porte ce numéro.</div>`):`<div class="card res mute">Le membre apparaîtra ici.</div>`}
+ ${S.num?(m?`<div class="card res"><div class="who">${av(m.numero,m.appellation)}<div><b>N° ${m.numero}</b><br><span class="mute">${e(m.appellation)}</span></div></div>${k?`<button onclick="undo(${m.numero})">Déjà pointé ${k.statut} · Annuler</button>`:`<button class="main chk" aria-label="${o.retard_a?"Pointer en retard":"Pointer présent"}" onclick="tap(${m.numero})">✓</button>`}</div>`:`<div class="card res">Aucun membre ne porte ce numéro.</div>`):`<div class="card res mute">Le membre apparaîtra ici.</div>`}
  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button onclick="key('${d}')">${d}</button>`).join("")}<button onclick="key('c')" aria-label="Tout effacer">C</button><button onclick="key('0')">0</button><button onclick="key('x')" aria-label="Effacer un chiffre">⌫</button></div>
  <div class="card"><b>Derniers pointages</b><div class="sc"><table><thead><tr><th>N°</th><th>Appellation</th><th>Statut</th><th>Heure</th></tr></thead><tbody>${rows}</tbody></table></div></div>
  <button class="main full" onclick="S.modal=true;render()">Valider le rassemblement</button>
@@ -107,7 +157,22 @@ function undo(n){const o=S.open;S.marks=S.marks.filter(x=>x.numero!=n);S.num="";
  S.pend++;act(()=>api("DELETE","pointages?seance_id=eq."+o.id+"&numero=eq."+n)).finally(()=>S.pend--)}
 function late(){const o=S.open;if(o.retard_a)return;o.retard_a=new Date().toISOString();render();act(()=>api("PATCH","seances?id=eq."+o.id,{retard_a:o.retard_a}))}
 function validate(){act(async()=>{const o=S.open;S.modal=false;await api("POST","rpc/valider_seance",{p_id:o.id});
- const rows=await all("pointages?select=numero,statut&seance_id=eq."+o.id);S.recap={s:o,rows};S.open=null;S.marks=[];render()})}
-setInterval(()=>{if(S.open&&!S.pend&&!S.modal&&AU)api("GET","pointages?select=numero,statut,pointe_a&order=pointe_a.desc&seance_id=eq."+S.open.id).then(r=>{if(!S.pend&&JSON.stringify(r)!=JSON.stringify(S.marks)){S.marks=r;render()}}).catch(()=>{})},12000);
+ const rows=await all("pointages?select=numero,statut&seance_id=eq."+o.id);S.recap={s:o,rows};S.open=null;S.marks=[];S.hist=null;render()})}
+setInterval(()=>{if(S.open&&!S.pend&&!S.modal&&AU&&S.tab=="pt")api("GET","pointages?select=numero,statut,pointe_a&order=pointe_a.desc&seance_id=eq."+S.open.id).then(r=>{if(!S.pend&&JSON.stringify(r)!=JSON.stringify(S.marks)){S.marks=r;render()}}).catch(()=>{})},12000);
+S.tab="pt";S.hist=null;S.hsel=null;S.hdet={};
+function render(){
+ $("#tb").innerHTML=[["pt","Pointage","check"],["hist","Présences","list"],["acc","Compte","key"]].map(([k,l,i])=>`<button class="tab" aria-current="${S.tab==k}" onclick="S.tab='${k}';render();scrollTo(0,0)">${ic(i,22)}<span>${l}</span></button>`).join("");
+ const v=$("#v");({pt:renderPt,hist:hist,acc:()=>accountView(v,"admin")})[S.tab](v)}
+async function hist(v){
+ v.innerHTML=`<h1>Présences enregistrées</h1><p class="mute">Consultation uniquement.</p><div id="hl"><div class="card mute">Chargement…</div></div>`;
+ try{if(!S.hist){const s=await api("GET","seances?select=*&statut=eq.done&order=date.desc,created_at.desc&limit=40"),t=await api("GET","seance_stats?select=*").catch(()=>[]),m={};t.forEach(x=>m[x.seance_id]=x);S.hist=s.map(x=>Object.assign({},x,{st:m[x.id]||null}))}drawH()}
+ catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):$("#hl").innerHTML=`<div class="card">Erreur : ${e(x.message)}<br><br><button onclick="S.hist=null;render()">Réessayer</button></div>`}}
+function drawH(){const N=S.roster.length;
+ $("#hl").innerHTML=S.hist.length?S.hist.map(s=>{const op=S.hsel==s.id,t=s.st,p=t?t.p:0,r=t?t.r:0,a=Math.max(N-p-r,0);
+  return `<div class="card hx"><button class="hrow" aria-expanded="${op}" onclick="openH('${s.id}')"><span class="hd8"><b>${e(fd(s.date))}</b><span class="mute">${e(s.lieu)}</span></span>${t?`<span class="stk" aria-hidden="true"><i class="sp" style="flex:${p}"></i><i class="sr" style="flex:${r}"></i><i class="sa" style="flex:${a}"></i></span><span class="pc">${N?Math.round((p+r)/N*100):0}%</span>`:""}</button>${op?`<div class="det">${detH(s.id)}</div>`:""}</div>`}).join(""):`<div class="card"><b>Aucune présence enregistrée.</b><p class="mute">Les séances validées apparaîtront ici.</p></div>`}
+function detH(id){const d=S.hdet[id];if(!d)return `<p class="mute">Chargement…</p>`;const m={};d.forEach(x=>m[x.numero]=x.statut);
+ return ["P","R","A"].map(k=>{const L=S.roster.filter(x=>(m[x.numero]||"A")==k);return `<h3>${{P:"Présents",R:"Retards",A:"Absents"}[k]} (${L.length})</h3><div class="pills">${L.map(x=>`<span class="pill b${k}">${x.numero} · ${e(x.appellation)}</span>`).join("")||'<span class="mute">Aucun</span>'}</div>`}).join("")}
+async function openH(id){S.hsel=S.hsel==id?null:id;drawH();if(S.hsel&&!S.hdet[id]){try{S.hdet[id]=await all("pointages?select=numero,statut&seance_id=eq."+id);drawH()}catch(x){toast("Échec : "+x.message)}}}
+
 start();
 </script></body></html>
