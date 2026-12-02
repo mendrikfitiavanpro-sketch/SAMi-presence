@@ -70,7 +70,19 @@ svg text{fill:var(--mute);font-size:11px;font-family:inherit}.fP{fill:var(--blue
 .hd2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hd2 h1{margin:0}
 .sx{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}.sx input,.chk2 input{width:20px;height:20px;accent-color:var(--blue)}.chk2{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
 .gh .chv{margin-left:auto;display:flex;transition:transform .2s}.gh[aria-expanded=true] .chv{transform:rotate(180deg)}.sub{padding-left:10px;margin:2px 0 6px 16px;border-left:1px solid rgba(255,255,255,.14)}.sub[hidden]{display:none}.sub .ni{min-height:42px;font-size:14px}
-</style></head><body class="ad"><header class="topbar"><img src="logo.png" alt="SAMi" class="logo"><div><b>SAMi</b><span class="mute">Pointage des présences</span></div></header><main class="page" id="v"></main><nav class="tabbar" id="tb" aria-label="Navigation"></nav><div id="ts"></div>
+.big{display:block;font-size:34px;font-weight:800;line-height:1.1}.lk{color:var(--blue);font-weight:700;text-decoration:none;font-size:14px}
+textarea{font:inherit;color:var(--ink);padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);width:100%;min-height:90px;resize:vertical}
+.tag{font-size:12px;font-weight:800;border-radius:8px;padding:3px 9px;white-space:nowrap}.tb{background:var(--bluebg);color:var(--blue)}
+.tkh{display:flex;gap:12px;align-items:flex-start}.tkh input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);margin-top:2px;flex:none}.dn{text-decoration:line-through;color:var(--mute)}
+.trace{font-size:12px;color:var(--mute);line-height:1.5}.late{color:var(--a);font-weight:800}.prog{display:flex;align-items:center;gap:10px;margin:10px 0}.prog select{padding:6px 8px}
+.cm{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;white-space:pre-wrap}details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--blue)}.tk p{white-space:pre-wrap;margin:8px 0}
+.ad .tabbar{grid-template-columns:repeat(4,1fr)}.tab span{font-size:11px}
+.home3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}.home3 .card{margin:0}.col{display:flex;flex-direction:column;gap:14px}.col .card{flex:1}
+@media(max-width:1180px){.home3{grid-template-columns:1fr 1fr}}@media(max-width:720px){.home3{grid-template-columns:1fr}}
+.ni.off{opacity:.45;cursor:default}.ni.off:hover{background:none}.soon{margin-left:auto;font-size:10px;font-weight:800;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:1px 6px}.nb{margin-left:auto;background:var(--a);color:#fff;border-radius:10px;font-size:12px;font-weight:800;padding:1px 8px}
+.evd{display:flex;gap:14px;align-items:center}.evd .dt{flex:none;width:58px;text-align:center;border-radius:14px;background:var(--bluebg);color:var(--blue);padding:8px 0;font-weight:800;line-height:1.1}.evd .dt b{display:block;font-size:24px}
+.tl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.tl:last-child{border:0}.tl>div{flex:1;min-width:0}
+</style></head><body class="ad"><header class="topbar"><img src="logo.png" alt="SAMi" class="logo"><div><b>SAMi</b><span class="mute">Pointage des présences</span></div></header><main class="page" id="v"></main><nav class="tabbar" id="tb" aria-label="Navigation"></nav><div id="md"></div><div id="ts"></div>
 <script>
 const SB="https://hwzlpkswspvvmqrpftzz.supabase.co",KEY="sb_publishable_YyxnogelYqmc_IMAAg3A6Q_8fd9tMTQ";
 const $=s=>document.querySelector(s);
@@ -93,9 +105,57 @@ async function api(m,p,b,h){
  if(!r.ok)throw new Error((j&&(j.message||j.hint))||"Erreur "+r.status);return j}
 async function all(p){let o=[],i=0;for(;;){const r=await api("GET",p,undefined,{Range:i+"-"+(i+999),"Range-Unit":"items"});o=o.concat(r);if(r.length<1000)return o;i+=1000}}
 async function myRole(){const r=await api("GET","profiles?select=role&user_id=eq."+AU.uid);return r[0]?r[0].role:null}
-const IC={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.2 3.5 4.7"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',dl:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19.5h16"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',out:'<path d="M14 4h5a1 1 0 011 1v14a1 1 0 01-1 1h-5M10 16l-4-4 4-4M6 12h10"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',shield:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',chev:'<path d="M6 9l6 6 6-6"/>',db:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'};
+const IC={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.2 3.5 4.7"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',dl:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19.5h16"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',out:'<path d="M14 4h5a1 1 0 011 1v14a1 1 0 01-1 1h-5M10 16l-4-4 4-4M6 12h10"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',shield:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',chev:'<path d="M6 9l6 6 6-6"/>',task:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 12l2 2 4-4M9 17h6"/>',euro:'<path d="M17 6.5A6 6 0 106 12a6 6 0 0011 5.5M4 10h9M4 14h9"/>',dash:'<rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/>',db:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'};
 const ic=(n,s)=>`<svg width="${s||20}" height="${s||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const av=(n,t)=>`<span class="av" style="--h:${(n*47)%360}">${e(String(t||"?").trim().charAt(0).toUpperCase())}</span>`;
+let NM={};
+const TK={d:null,f:null,open:{},err:null,role:"admin",v:null};
+const who=id=>id?(NM[id]||"Ancien compte"):"—";
+const today=()=>new Date().toISOString().slice(0,10);
+const fdd=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR"):"—";
+const fdh=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+const isLate=t=>t.statut=="ouverte"&&t.delai<today();
+async function loadNames(){try{const a=await api("POST","rpc/annuaire",{}),n={};a.forEach(x=>n[x.user_id]=x.label);NM=n}catch(x){if(x.message=="auth")throw x}}
+async function tkLoad(){try{const r=await Promise.all([all("taches?select=*&order=delai.asc,cree_a.desc"),all("commentaires?select=*&order=cree_a.asc"),loadNames()]);TK.d={t:r[0],c:r[1]};TK.err=null}catch(x){if(x.message=="auth")throw x;TK.err=x.message}}
+const tkErr=()=>`<div class="card"><b>Impossible de charger les tâches.</b><p class="mute">${e(TK.err)}</p><p class="mute">Si le message évoque une table ou une fonction introuvable, exécutez le script 06_taches.sql dans Supabase.</p></div>`;
+function tasksView(v,role){TK.role=role;TK.v=v;
+ v.innerHTML=`<h1>Tâches</h1><div class="card mute">Chargement…</div>`;
+ tkLoad().then(drawT).catch(x=>{if(x.message=="auth")loginView("Session expirée, reconnectez-vous.")})}
+function drawT(){
+ const v=TK.v,su=TK.role=="superadmin";
+ if(TK.err){v.innerHTML=`<h1>Tâches</h1>`+tkErr();return}
+ const T=TK.d.t,G={att:T.filter(x=>x.statut=="en_attente"),open:T.filter(x=>x.statut=="ouverte"),done:T.filter(x=>x.statut=="faite"),ref:T.filter(x=>x.statut=="refusee")};
+ if(!TK.f)TK.f=su&&G.att.length?"att":"open";
+ const F=[["att",su?"À valider":"Mes propositions"],["open","En cours"],["done","Faites"],["ref","Refusées"]],L=G[TK.f];
+ v.innerHTML=`<div class="hd2"><h1>Tâches</h1><button class="main" onclick="formT()">Nouvelle tâche</button></div>
+ ${su?"":`<p class="mute">Les tâches que vous créez sont envoyées au SuperAdmin pour validation.</p>`}
+ <div class="seg" role="radiogroup" aria-label="Filtre" style="flex-wrap:wrap">${F.map(([k,l])=>`<button role="radio" aria-checked="${TK.f==k}" onclick="TK.f='${k}';drawT()">${l} (${G[k].length})</button>`).join("")}</div>
+ ${L.length?L.map(t=>tCard(t,su)).join(""):`<div class="card"><p class="mute">Aucune tâche dans cette catégorie.</p></div>`}`}
+function tCard(t,su){
+ const C=TK.d.c.filter(c=>c.tache_id==t.id),late=isLate(t),chk=t.statut=="ouverte"||t.statut=="faite",pr=t.statut=="faite"?100:t.progression;
+ const B={en_attente:["En attente de validation","bR"],ouverte:["En cours","tb"],faite:["Faite","bP"],refusee:["Refusée","bA"]}[t.statut];
+ const opts=[...new Set([0,25,50,75,t.progression])].sort((a,b)=>a-b);
+ const tr=[(t.valide_par&&t.valide_par==t.cree_par)?`Créée par ${e(who(t.cree_par))} le ${fdh(t.cree_a)}`:`Proposée par ${e(who(t.cree_par))} le ${fdh(t.cree_a)}`];
+ if(t.valide_par&&t.valide_par!=t.cree_par)tr.push(`${t.statut=="refusee"?"Refusée":"Validée"} par ${e(who(t.valide_par))} le ${fdh(t.valide_a)}`);
+ if(t.statut=="faite")tr.push(`Faite par ${e(who(t.fait_par))} le ${fdh(t.fait_a)}`);
+ return `<div class="card tk"><div class="tkh">${chk?`<input type="checkbox" aria-label="Marquer comme faite" ${t.statut=="faite"?"checked":""} onchange="tkDo('cocher_tache',{p_id:'${t.id}',p_fait:this.checked})">`:""}<div style="flex:1"><b class="${t.statut=="faite"?"dn":""}">${e(t.nom)}</b><div class="mute">Délai : ${fdd(t.delai)}${late?` <span class="late">en retard</span>`:""}</div></div><span class="tag ${B[1]}">${B[0]}</span></div>
+ ${t.detail?`<p>${e(t.detail)}</p>`:""}
+ ${chk?`<div class="prog"><div class="bar" style="flex:1"><i style="width:${pr}%"></i></div><b>${pr}%</b>${t.statut=="ouverte"?`<select aria-label="Progression" onchange="tkDo('maj_progression',{p_id:'${t.id}',p_p:+this.value})">${opts.map(o=>`<option ${o==t.progression?"selected":""} value="${o}">${o}%</option>`).join("")}</select>`:""}</div>`:""}
+ <div class="trace">${tr.join("<br>")}${t.maj_par&&t.statut=="ouverte"?`<br>Progression mise à jour par ${e(who(t.maj_par))} le ${fdh(t.maj_a)}`:""}</div>
+ ${su?`<div class="tools" style="margin-top:10px">${t.statut=="en_attente"?`<button class="main" onclick="tkDo('valider_tache',{p_id:'${t.id}',p_ok:true},'Tâche validée.')">Valider</button><button onclick="tkDo('valider_tache',{p_id:'${t.id}',p_ok:false},'Tâche refusée.')">Refuser</button>`:""}<button onclick="formT('${t.id}')">Modifier</button><button onclick="askDelT('${t.id}')" style="color:var(--a)">Supprimer</button></div>`:""}
+ <details ${TK.open[t.id]?"open":""} ontoggle="TK.open['${t.id}']=this.open"><summary>Commentaires (${C.length})</summary>${C.map(c=>`<div class="cm"><b>${e(who(c.auteur))}</b> <span class="trace">${fdh(c.cree_a)}</span><br>${e(c.texte)}</div>`).join("")}<div class="tools" style="margin-top:10px"><input id="cm_${t.id}" placeholder="Ajouter un commentaire" aria-label="Commentaire" onkeydown="if(event.key=='Enter')tkCom('${t.id}')"><button onclick="tkCom('${t.id}')">Envoyer</button></div></details></div>`}
+async function tkDo(fn,args,msg){try{await api("POST","rpc/"+fn,args);await tkLoad();if(msg)toast(msg)}catch(x){if(x.message=="auth")return loginView("Session expirée, reconnectez-vous.");toast("Échec : "+x.message);await tkLoad().catch(()=>{})}
+ if(TK.v&&TK.v.isConnected&&$("#v")===TK.v&&TK.draw)TK.draw()}
+TK.draw=()=>drawT();
+function tkCom(id){const t=$("#cm_"+id).value.trim();if(!t)return;TK.open[id]=true;tkDo("commenter_tache",{p_id:id,p_texte:t},"Commentaire ajouté.")}
+function formT(id){const t=id?TK.d.t.find(x=>x.id==id):{nom:"",detail:"",delai:new Date(Date.now()+7*864e5).toISOString().slice(0,10)},su=TK.role=="superadmin";
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Tâche"><h2>${id?"Modifier la tâche":"Nouvelle tâche"}</h2>${!su?`<p class="mute">Votre tâche sera envoyée au SuperAdmin pour validation.</p>`:""}
+ <label class="lb" for="t_n">Nom</label><input id="t_n" class="full" value="${e(t.nom)}"><label class="lb" for="t_d">Détail</label><textarea id="t_d">${e(t.detail)}</textarea><label class="lb" for="t_l">Délai de finalisation</label><input id="t_l" type="date" class="full" value="${e(t.delai)}">
+ <div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveT(${id?`'${id}'`:"null"})">${id?"Enregistrer":su?"Créer la tâche":"Envoyer pour validation"}</button></div></div></div>`}
+async function saveT(id){const n=$("#t_n").value.trim(),d=$("#t_d").value.trim(),l=$("#t_l").value;
+ if(!n||!l)return toast("Le nom et le délai sont obligatoires.");
+ $("#md").innerHTML="";await tkDo(id?"modifier_tache":"creer_tache",id?{p_id:id,p_nom:n,p_detail:d,p_delai:l}:{p_nom:n,p_detail:d,p_delai:l},id?"Tâche modifiée.":TK.role=="superadmin"?"Tâche créée.":"Tâche envoyée pour validation.")}
+function askDelT(id){const t=TK.d.t.find(x=>x.id==id);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer cette tâche ?</h2><p>${e(t.nom)} et ses commentaires seront supprimés. Cette action est définitive.</p><div class="tools"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="$('#md').innerHTML='';tkDo('supprimer_tache',{p_id:'${id}'},'Tâche supprimée.')">Supprimer</button></div></div></div>`}
 function loginView(msg){
  document.body.classList.remove("in");
  $("#v").innerHTML=`<div class="login"><div class="lc"><img src="logo.png" class="logo big" alt="SAMi"><div class="script">Bienvenue</div><p class="mute">Connectez-vous pour continuer.</p><label class="lb" for="em">Adresse e-mail</label><input id="em" type="email" autocomplete="username" class="full"><label class="lb" for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" class="full"><div class="err" id="er" role="alert">${e(msg||"")}</div><button class="main full" id="go">Se connecter</button></div></div>`;
@@ -176,8 +236,8 @@ function validate(){act(async()=>{const o=S.open;S.modal=false;await api("POST",
 setInterval(()=>{if(S.open&&!S.pend&&!S.modal&&AU&&S.tab=="pt")api("GET","pointages?select=numero,statut,pointe_a&order=pointe_a.desc&seance_id=eq."+S.open.id).then(r=>{if(!S.pend&&JSON.stringify(r)!=JSON.stringify(S.marks)){S.marks=r;render()}}).catch(()=>{})},12000);
 S.tab="pt";S.hist=null;S.hsel=null;S.hdet={};
 function render(){
- $("#tb").innerHTML=[["pt","Pointage","check"],["hist","Présences","list"],["acc","Mon compte","user"]].map(([k,l,i])=>`<button class="tab" aria-current="${S.tab==k}" onclick="S.tab='${k}';render();scrollTo(0,0)">${ic(i,22)}<span>${l}</span></button>`).join("");
- const v=$("#v");({pt:renderPt,hist:hist,acc:()=>{ACE=false;accountView(v,"admin")}})[S.tab](v)}
+ $("#tb").innerHTML=[["pt","Pointage","check"],["hist","Présences","list"],["tk","Tâches","task"],["acc","Mon compte","user"]].map(([k,l,i])=>`<button class="tab" aria-current="${S.tab==k}" onclick="S.tab='${k}';render();scrollTo(0,0)">${ic(i,22)}<span>${l}</span></button>`).join("");
+ const v=$("#v");({pt:renderPt,hist:hist,tk:()=>tasksView(v,"admin"),acc:()=>{ACE=false;accountView(v,"admin")}})[S.tab](v)}
 async function hist(v){
  v.innerHTML=`<h1>Présences enregistrées</h1><p class="mute">Consultation uniquement.</p><div id="hl"><div class="card mute">Chargement…</div></div>`;
  try{if(!S.hist){const s=await api("GET","seances?select=*&statut=eq.done&order=date.desc,created_at.desc&limit=40"),t=await api("GET","seance_stats?select=*").catch(()=>[]),m={};t.forEach(x=>m[x.seance_id]=x);S.hist=s.map(x=>Object.assign({},x,{st:m[x.id]||null}))}drawH()}
