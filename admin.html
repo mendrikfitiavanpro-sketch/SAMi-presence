@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Pointage</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0f1c26"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Admin</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0f1c26"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
 :root{color-scheme:light;--ink:#0f1c26;--bg:#eef3f7;--card:#fff;--line:#d8e2ea;--mute:#566877;--blue:#32769d;--bluebg:#e3eff6;--onblue:#fff;--p:#1c8a5a;--pbg:#dcf3e8;--r:#a86400;--rbg:#fdecc8;--a:#c4463a;--abg:#fbe2de;--side:#0f1c26;--sh:0 1px 2px rgba(15,28,38,.06),0 8px 24px rgba(15,28,38,.06)}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e8f0f5;--bg:#0a131a;--card:#111e28;--line:#223341;--mute:#8fa3b2;--blue:#5aa6d1;--bluebg:#16303f;--onblue:#06131c;--p:#4fd49a;--pbg:#123626;--r:#f0b04d;--rbg:#3a2c12;--a:#ff8f82;--abg:#3d1f1c;--side:#070f15;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top)}
@@ -88,8 +88,11 @@ a.tab{text-decoration:none;justify-content:center}
 .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--p);margin-right:8px;animation:pl 1.8s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 rgba(28,138,90,.5)}70%{box-shadow:0 0 0 10px rgba(28,138,90,0)}100%{box-shadow:0 0 0 0 rgba(28,138,90,0)}}@media(prefers-reduced-motion:reduce){.live{animation:none}}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.tiles a{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-decoration:none;color:var(--ink);font-weight:800;box-shadow:var(--sh)}.tiles .i{width:40px;height:40px;border-radius:12px;background:var(--bluebg);color:var(--blue);display:grid;place-items:center}.tiles small{font-weight:600;color:var(--mute)}
 .herolive{border-left:6px solid var(--p)}.cl{border-left-color:var(--p);background:var(--pbg);border-radius:0 10px 10px 0}
-</style></head><body class="ad"><header class="topbar"><img src="logo.png" alt="SAMi" class="logo"><div><b>SAMi</b><span class="mute">Pointage des présences</span></div></header><main class="page"><nav class="subnav" id="sn" aria-label="Sous-navigation"></nav><div id="v"></div></main><nav class="tabbar" id="tb" aria-label="Navigation"></nav><div id="md"></div><div id="ts"></div>
+.tkc{padding:0}.trow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:14px 16px;border-radius:18px;min-height:64px}.tn{flex:1;min-width:0;display:flex;flex-direction:column}.tn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mp{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;min-width:96px}.mp .bar{width:54px;min-width:54px}.chv2{display:flex;transition:transform .2s;color:var(--mute)}.trow[aria-expanded=true] .chv2{transform:rotate(180deg)}.tkc .det{border-top:1px solid var(--line);margin:0 16px;padding:12px 0 16px}
+@media(max-width:560px){.mp{display:none}}
+</style></head><body><div class="app"><aside class="side" id="sd"><div class="brand"><img src="logo.png" alt="" class="logo"><div><b>SAMi</b><span>Supervision</span></div></div><nav id="nav" aria-label="Navigation principale"></nav><div class="sfoot" id="sf"></div></aside><div><header class="topbar mob"><button class="icon" onclick="drawer()" aria-label="Ouvrir le menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b id="pt"></b></header><main class="page" id="v"></main></div></div><div class="scrim" onclick="drawer(false)"></div><div id="md"></div><div id="ts"></div>
 <script>
+const LEVEL="admin";
 const SB="https://hwzlpkswspvvmqrpftzz.supabase.co",KEY="sb_publishable_YyxnogelYqmc_IMAAg3A6Q_8fd9tMTQ";
 const $=s=>document.querySelector(s);
 const e=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -114,58 +117,82 @@ async function myRole(){const r=await api("GET","profiles?select=role&user_id=eq
 const IC={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .6 3.3 2.2 3.5 4.7"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',dl:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19.5h16"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',out:'<path d="M14 4h5a1 1 0 011 1v14a1 1 0 01-1 1h-5M10 16l-4-4 4-4M6 12h10"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',pulse:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',shield:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',chev:'<path d="M6 9l6 6 6-6"/>',task:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6M9 12l2 2 4-4M9 17h6"/>',euro:'<path d="M17 6.5A6 6 0 106 12a6 6 0 0011 5.5M4 10h9M4 14h9"/>',dash:'<rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/>',db:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'};
 const ic=(n,s)=>`<svg width="${s||20}" height="${s||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const av=(n,t)=>`<span class="av" style="--h:${(n*47)%360}">${e(String(t||"?").trim().charAt(0).toUpperCase())}</span>`;
-let NM={};
-const TK={d:null,f:null,open:{},err:null,role:"admin",v:null,fix:false};
+let NM={},PPL=[];
+const SEC={administrative:"Administrative",spirituelle:"Spirituelle",logistique:"Logistique",musicale:"Musicale"};
+const ROLE={user:"Utilisateur",admin:"Admin",superadmin:"SuperAdmin"};
+const ACC={administrative:["finances","presence","taches"],spirituelle:["presence","taches"],logistique:["taches"],musicale:["taches"]};
+const PAGE_OF={user:"utilisateur.html",admin:"admin.html",superadmin:"superadmin.html"};
+let ME={role:null,section:null,nom:""};
+const can=m=>ME.role!="user"||(ACC[ME.section]||[]).includes(m);
+const SUP=()=>ME.role=="admin"||ME.role=="superadmin";
+async function gate(expected){
+ const r=await api("GET","profiles?select=role,section,nom&user_id=eq."+AU.uid);ME=r[0]||{role:null};
+ if(!ME.role){$("#v").innerHTML=`<div class="card"><b>Accès refusé.</b><p class="mute">Ce compte n’a pas de rôle attribué. Contactez le SuperAdmin.</p><button onclick="logout()">Se déconnecter</button></div>`;return false}
+ if(ME.role!=expected){location.replace(PAGE_OF[ME.role]);return false}
+ if(ME.role=="user"&&!ME.section){$("#v").innerHTML=`<div class="card"><b>Aucune section attribuée.</b><p class="mute">Le SuperAdmin doit d’abord vous rattacher à une section.</p><button onclick="logout()">Se déconnecter</button></div>`;return false}
+ return true}
+const TK={d:null,f:null,open:{},x:{},err:null,v:null};
 const who=id=>id?(NM[id]||"Ancien compte"):"—";
 const today=()=>new Date().toISOString().slice(0,10);
 const fdd=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR"):"—";
 const fdh=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
 const isLate=t=>t.statut=="ouverte"&&t.delai<today();
-async function loadNames(){try{const a=await api("POST","rpc/annuaire",{}),n={};a.forEach(x=>n[x.user_id]=x.label);NM=n}catch(x){if(x.message=="auth")throw x}}
+const aLabel=t=>t.attrib_type=="toutes"?"Toutes les sections":t.attrib_type=="section"?"Section "+(SEC[t.attrib_section]||"?"):t.attrib_type=="personne"?who(t.attrib_user):"À attribuer";
+const mineT=t=>t.attrib_type=="toutes"||(t.attrib_type=="section"&&!!ME.section&&t.attrib_section==ME.section)||(t.attrib_type=="personne"&&t.attrib_user==AU.uid);
+async function loadNames(){try{const a=await api("POST","rpc/annuaire",{}),n={};a.forEach(x=>n[x.user_id]=x.label);NM=n;PPL=a}catch(x){if(x.message=="auth")throw x}}
 async function tkLoad(){try{const r=await Promise.all([all("taches?select=*&order=delai.asc,cree_a.desc"),all("commentaires?select=*&order=cree_a.asc"),loadNames()]);TK.d={t:r[0],c:r[1]};TK.err=null}catch(x){if(x.message=="auth")throw x;TK.err=x.message}}
-const tkErr=()=>`<div class="card"><b>Impossible de charger les tâches.</b><p class="mute">${e(TK.err)}</p><p class="mute">Si le message évoque une table ou une fonction introuvable, exécutez le script 06_taches.sql dans Supabase.</p></div>`;
-function tasksView(v,role){TK.role=role;TK.v=v;
+const tkErr=()=>`<div class="card"><b>Impossible de charger les tâches.</b><p class="mute">${e(TK.err)}</p><p class="mute">Si le message évoque une table ou une fonction introuvable, exécutez le script 08_roles_sections.sql dans Supabase.</p></div>`;
+function tasksView(v){TK.v=v;TK.draw=()=>drawT();
  v.innerHTML=`<h1>Tâches</h1><div class="card mute">Chargement…</div>`;
  tkLoad().then(drawT).catch(x=>{if(x.message=="auth")loginView("Session expirée, reconnectez-vous.")})}
 function drawT(){
- const v=TK.v,su=TK.role=="superadmin";
+ const v=TK.v,sp=SUP();
  if(TK.err){v.innerHTML=`<h1>Tâches</h1>`+tkErr();return}
- const T=TK.d.t,G={att:T.filter(x=>x.statut=="en_attente"),open:T.filter(x=>x.statut=="ouverte"),done:T.filter(x=>x.statut=="faite"),ref:T.filter(x=>x.statut=="refusee")};
- if(!TK.f)TK.f=su&&G.att.length?"att":"open";
- const F=[["att",su?"À valider":"Mes propositions"],["open","En cours"],["done","Faites"],["ref","Refusées"]],L=G[TK.f];
- v.innerHTML=`<div class="hd2"><h1>${TK.fix?{open:"Tâches en cours",att:"En attente de validation",done:"Tâches faites",ref:"Tâches refusées"}[TK.f]:"Tâches"}</h1><button class="main" onclick="formT()">Nouvelle tâche</button></div>
- ${su?"":`<p class="mute">Les tâches que vous créez sont envoyées au SuperAdmin pour validation.</p>`}
- ${TK.fix?"":`<div class="seg" role="radiogroup" aria-label="Filtre" style="flex-wrap:wrap">${F.map(([k,l])=>`<button role="radio" aria-checked="${TK.f==k}" onclick="TK.f='${k}';drawT()">${l} (${G[k].length})</button>`).join("")}</div>`}
- ${L.length?L.map(t=>tCard(t,su)).join(""):`<div class="card"><p class="mute">Aucune tâche dans cette catégorie.</p></div>`}`}
-function tCard(t,su){
- const C=TK.d.c.filter(c=>c.tache_id==t.id),late=isLate(t),chk=t.statut=="ouverte"||t.statut=="faite",pr=t.statut=="faite"?100:t.progression;
- const B={en_attente:["En attente de validation","bR"],ouverte:["En cours","tb"],faite:["Faite","bP"],refusee:["Refusée","bA"]}[t.statut];
- const opts=[...new Set([0,25,50,75,t.progression])].sort((a,b)=>a-b);
+ const T=TK.d.t,G={open:T.filter(x=>x.statut=="ouverte"),mine:T.filter(x=>x.statut=="ouverte"&&mineT(x)),att:T.filter(x=>x.statut=="en_attente"),done:T.filter(x=>x.statut=="faite"),ref:T.filter(x=>x.statut=="refusee")};
+ if(!TK.f)TK.f=sp&&G.att.length?"att":"open";
+ const F=[["open","En cours"],["mine","Attribuées à moi"],["att",sp?"À valider":"En attente de validation"],["done","Faites"],["ref","Refusées"]];
+ v.innerHTML=`<div class="hd2"><h1>Tâches</h1><button class="main" onclick="formT()">Nouvelle tâche</button></div>
+ ${sp?"":`<p class="mute">Les tâches que vous créez sont envoyées à un Admin pour validation et attribution.</p>`}
+ <label class="lb" for="tf">Afficher</label><select id="tf" class="full" onchange="TK.f=this.value;drawT()">${F.map(([k,l])=>`<option value="${k}" ${TK.f==k?"selected":""}>${l} (${G[k].length})</option>`).join("")}</select><div style="height:12px"></div>
+ ${G[TK.f].length?G[TK.f].map(tRow).join(""):`<div class="card"><p class="mute">Aucune tâche dans cette catégorie.</p></div>`}`}
+function tRow(t){
+ const ex=!!TK.x[t.id],pr=t.statut=="faite"?100:t.progression,B={en_attente:["À valider","bR"],ouverte:["En cours","tb"],faite:["Faite","bP"],refusee:["Refusée","bA"]}[t.statut];
+ return `<div class="card tk tkc"><button class="trow" aria-expanded="${ex}" onclick="TK.x['${t.id}']=${!ex};drawT()"><span class="tn"><b class="${t.statut=="faite"?"dn":""}">${e(t.nom)}</b><span class="mute">${fdd(t.delai)}${isLate(t)?` <span class="late">en retard</span>`:""}, ${e(aLabel(t))}</span></span>${t.statut=="ouverte"||t.statut=="faite"?`<span class="mp"><span class="bar"><i style="width:${pr}%"></i></span>${pr}%</span>`:""}<span class="tag ${B[1]}">${B[0]}</span><span class="chv2">${ic("chev",18)}</span></button>${ex?tDet(t):""}</div>`}
+function tDet(t){
+ const sp=SUP(),m=mineT(t),C=TK.d.c.filter(c=>c.tache_id==t.id),cl=C.filter(c=>c.cloture).pop(),pr=t.statut=="faite"?100:t.progression,opts=[...new Set([0,25,50,75,t.progression])].sort((a,b)=>a-b);
  const tr=[(t.valide_par&&t.valide_par==t.cree_par)?`Créée par ${e(who(t.cree_par))} le ${fdh(t.cree_a)}`:`Proposée par ${e(who(t.cree_par))} le ${fdh(t.cree_a)}`];
  if(t.valide_par&&t.valide_par!=t.cree_par)tr.push(`${t.statut=="refusee"?"Refusée":"Validée"} par ${e(who(t.valide_par))} le ${fdh(t.valide_a)}`);
  if(t.statut=="faite")tr.push(`Faite par ${e(who(t.fait_par))} le ${fdh(t.fait_a)}`);
- const cl=C.filter(c=>c.cloture).pop(),ab=(t.statut=="ouverte"?`<button class="main" onclick="formF('${t.id}')">Finir</button>`:"")+(su&&t.statut=="faite"?`<button onclick="tkDo('rouvrir_tache',{p_id:'${t.id}'},'Tâche rouverte.')">Rouvrir</button>`:"")+(su?(t.statut=="en_attente"?`<button class="main" onclick="tkDo('valider_tache',{p_id:'${t.id}',p_ok:true},'Tâche validée.')">Valider</button><button onclick="tkDo('valider_tache',{p_id:'${t.id}',p_ok:false},'Tâche refusée.')">Refuser</button>`:"")+`<button onclick="formT('${t.id}')">Modifier</button><button onclick="askDelT('${t.id}')" style="color:var(--a)">Supprimer</button>`:"");
- return `<div class="card tk"><div class="tkh"><div style="flex:1"><b class="${t.statut=="faite"?"dn":""}">${e(t.nom)}</b><div class="mute">Délai : ${fdd(t.delai)}${late?` <span class="late">en retard</span>`:""}</div></div><span class="tag ${B[1]}">${B[0]}</span></div>
- ${t.detail?`<p>${e(t.detail)}</p>`:""}
- ${chk?`<div class="prog"><div class="bar" style="flex:1"><i style="width:${pr}%"></i></div><b>${pr}%</b>${t.statut=="ouverte"?`<select aria-label="Progression" onchange="tkDo('maj_progression',{p_id:'${t.id}',p_p:+this.value})">${opts.map(o=>`<option ${o==t.progression?"selected":""} value="${o}">${o}%</option>`).join("")}</select>`:""}</div>`:""}
- <div class="trace">${tr.join("<br>")}${t.maj_par&&t.statut=="ouverte"?`<br>Progression mise à jour par ${e(who(t.maj_par))} le ${fdh(t.maj_a)}`:""}</div>
+ if(t.maj_par&&t.statut=="ouverte")tr.push(`Progression mise à jour par ${e(who(t.maj_par))} le ${fdh(t.maj_a)}`);
+ const ab=(t.statut=="ouverte"&&m?`<button class="main" onclick="formF('${t.id}')">Finir</button>`:"")+(sp&&t.statut=="faite"?`<button onclick="tkDo('rouvrir_tache',{p_id:'${t.id}'},'Tâche rouverte.')">Rouvrir</button>`:"")+(sp?(t.statut=="en_attente"?`<button class="main" onclick="formV('${t.id}')">Valider et attribuer</button><button onclick="tkDo('valider_tache',{p_id:'${t.id}',p_ok:false},'Tâche refusée.')">Refuser</button>`:"")+(t.statut=="ouverte"||t.statut=="faite"?`<button onclick="formT('${t.id}')">Modifier</button>`:"")+`<button onclick="askDelT('${t.id}')" style="color:var(--a)">Supprimer</button>`:"");
+ return `<div class="det">${t.detail?`<p>${e(t.detail)}</p>`:`<p class="mute">Aucun détail.</p>`}
+ <div class="trace"><b>Attribution :</b> ${e(aLabel(t))}${t.statut=="ouverte"&&!m?" (vous ne pouvez pas finir cette tâche)":""}</div>
+ ${t.statut=="ouverte"?`<div class="prog"><div class="bar" style="flex:1"><i style="width:${pr}%"></i></div><b>${pr}%</b>${m||sp?`<select aria-label="Progression" onchange="tkDo('maj_progression',{p_id:'${t.id}',p_p:+this.value})">${opts.map(o=>`<option ${o==t.progression?"selected":""} value="${o}">${o}%</option>`).join("")}</select>`:""}</div>`:""}
+ <div class="trace">${tr.join("<br>")}</div>
  ${ab?`<div class="tools" style="margin-top:10px">${ab}</div>`:""}
  ${cl?`<div class="cm cl"><b>Clôture par ${e(who(cl.auteur))}</b> <span class="trace">${fdh(cl.cree_a)}</span><br>${e(cl.texte)}</div>`:""}
  <details ${TK.open[t.id]?"open":""} ontoggle="TK.open['${t.id}']=this.open"><summary>Commentaires (${C.length})</summary>${C.filter(c=>c!==cl).map(c=>`<div class="cm"><b>${e(who(c.auteur))}</b> <span class="trace">${fdh(c.cree_a)}</span><br>${e(c.texte)}</div>`).join("")}<div class="tools" style="margin-top:10px"><input id="cm_${t.id}" placeholder="Ajouter un commentaire" aria-label="Commentaire" onkeydown="if(event.key=='Enter')tkCom('${t.id}')"><button onclick="tkCom('${t.id}')">Envoyer</button></div></details></div>`}
 async function tkDo(fn,args,msg){try{await api("POST","rpc/"+fn,args);await tkLoad();if(msg)toast(msg)}catch(x){if(x.message=="auth")return loginView("Session expirée, reconnectez-vous.");toast("Échec : "+x.message);await tkLoad().catch(()=>{})}
- if(TK.v&&TK.v.isConnected&&$("#v")===TK.v&&TK.draw)TK.draw()}
-TK.draw=()=>drawT();
+ if(TK.v&&TK.draw&&TK.v.isConnected)TK.draw()}
 function tkCom(id){const t=$("#cm_"+id).value.trim();if(!t)return;TK.open[id]=true;tkDo("commenter_tache",{p_id:id,p_texte:t},"Commentaire ajouté.")}
+const attrForm=t=>`<label class="lb" for="a_t">Attribution</label><select id="a_t" class="full" onchange="$('#a_s_w').hidden=this.value!='section';$('#a_u_w').hidden=this.value!='personne'"><option value="toutes" ${t.attrib_type!="section"&&t.attrib_type!="personne"?"selected":""}>Toutes les sections</option><option value="section" ${t.attrib_type=="section"?"selected":""}>Une section</option><option value="personne" ${t.attrib_type=="personne"?"selected":""}>Une personne</option></select>
+ <div id="a_s_w" ${t.attrib_type=="section"?"":"hidden"}><label class="lb" for="a_s">Section</label><select id="a_s" class="full">${Object.entries(SEC).map(([k,l])=>`<option value="${k}" ${t.attrib_section==k?"selected":""}>${l}</option>`).join("")}</select></div>
+ <div id="a_u_w" ${t.attrib_type=="personne"?"":"hidden"}><label class="lb" for="a_u">Personne</label><select id="a_u" class="full">${PPL.filter(x=>!x.label.endsWith("(supprimé)")).map(x=>`<option value="${x.user_id}" ${t.attrib_user==x.user_id?"selected":""}>${e(x.label)} (${ROLE[x.role]}${x.section?", "+SEC[x.section]:""})</option>`).join("")}</select></div>`;
+const readAttr=()=>{const t=$("#a_t").value;return{p_attrib_type:t,p_attrib_section:t=="section"?$("#a_s").value:null,p_attrib_user:t=="personne"?$("#a_u").value:null}};
 function formF(id){const t=TK.d.t.find(x=>x.id==id);
  $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Finir la tâche"><h2>Finir cette tâche ?</h2><p><b>${e(t.nom)}</b></p><p class="mute">La tâche sera marquée comme faite à votre nom. Un commentaire de clôture est obligatoire.</p><label class="lb" for="f_c">Commentaire de clôture</label><textarea id="f_c" placeholder="Ce qui a été fait, résultat, remarques…"></textarea><div class="err" id="f_e" role="alert"></div><div class="tools" style="margin-top:10px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="doFin('${id}')">Confirmer et finir</button></div></div></div>`}
 function doFin(id){const c=$("#f_c").value.trim();if(c.length<3){$("#f_e").textContent="Le commentaire de clôture est obligatoire.";return}TK.open[id]=true;$("#md").innerHTML="";tkDo("finir_tache",{p_id:id,p_commentaire:c},"Tâche terminée.")}
-function formT(id){const t=id?TK.d.t.find(x=>x.id==id):{nom:"",detail:"",delai:new Date(Date.now()+7*864e5).toISOString().slice(0,10)},su=TK.role=="superadmin";
- $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Tâche"><h2>${id?"Modifier la tâche":"Nouvelle tâche"}</h2>${!su?`<p class="mute">Votre tâche sera envoyée au SuperAdmin pour validation.</p>`:""}
- <label class="lb" for="t_n">Nom</label><input id="t_n" class="full" value="${e(t.nom)}"><label class="lb" for="t_d">Détail</label><textarea id="t_d">${e(t.detail)}</textarea><label class="lb" for="t_l">Délai de finalisation</label><input id="t_l" type="date" class="full" value="${e(t.delai)}">
- <div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveT(${id?`'${id}'`:"null"})">${id?"Enregistrer":su?"Créer la tâche":"Envoyer pour validation"}</button></div></div></div>`}
+function formV(id){const t=TK.d.t.find(x=>x.id==id);
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Valider la tâche"><h2>Valider la tâche</h2><p><b>${e(t.nom)}</b>, proposée par ${e(who(t.cree_par))}.</p><p class="mute">Choisissez à qui elle est attribuée : seules ces personnes pourront la finir.</p>${attrForm({})}<div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="doVal('${id}')">Valider et attribuer</button></div></div></div>`}
+function doVal(id){const a=readAttr();$("#md").innerHTML="";tkDo("valider_tache",Object.assign({p_id:id,p_ok:true},a),"Tâche validée et attribuée.")}
+function formT(id){const t=id?TK.d.t.find(x=>x.id==id):{nom:"",detail:"",delai:new Date(Date.now()+7*864e5).toISOString().slice(0,10)},sp=SUP();
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Tâche"><h2>${id?"Modifier la tâche":"Nouvelle tâche"}</h2>${!sp?`<p class="mute">Votre tâche sera envoyée à un Admin pour validation et attribution.</p>`:""}
+ <label class="lb" for="t_n">Nom</label><input id="t_n" class="full" value="${e(t.nom)}"><label class="lb" for="t_d">Détail</label><textarea id="t_d">${e(t.detail)}</textarea><label class="lb" for="t_l">Délai de finalisation</label><input id="t_l" type="date" class="full" value="${e(t.delai)}">${sp?attrForm(t):""}
+ <div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveT(${id?`'${id}'`:"null"})">${id?"Enregistrer":sp?"Créer la tâche":"Envoyer pour validation"}</button></div></div></div>`}
 async function saveT(id){const n=$("#t_n").value.trim(),d=$("#t_d").value.trim(),l=$("#t_l").value;
  if(!n||!l)return toast("Le nom et le délai sont obligatoires.");
- $("#md").innerHTML="";await tkDo(id?"modifier_tache":"creer_tache",id?{p_id:id,p_nom:n,p_detail:d,p_delai:l}:{p_nom:n,p_detail:d,p_delai:l},id?"Tâche modifiée.":TK.role=="superadmin"?"Tâche créée.":"Tâche envoyée pour validation.")}
+ const base={p_nom:n,p_detail:d,p_delai:l},a=SUP()?readAttr():{};
+ $("#md").innerHTML="";await tkDo(id?"modifier_tache":"creer_tache",id?Object.assign({p_id:id},base,a):Object.assign(base,a),id?"Tâche modifiée.":SUP()?"Tâche créée.":"Tâche envoyée pour validation.")}
 function askDelT(id){const t=TK.d.t.find(x=>x.id==id);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer cette tâche ?</h2><p>${e(t.nom)} et ses commentaires seront supprimés. Cette action est définitive.</p><div class="tools"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="$('#md').innerHTML='';tkDo('supprimer_tache',{p_id:'${id}'},'Tâche supprimée.')">Supprimer</button></div></div></div>`}
 function loginView(msg){
  document.body.classList.remove("in");
@@ -177,9 +204,9 @@ function accountView(v,role){
  v.innerHTML=`<h1>Mon compte</h1><div class="card mute">Chargement…</div>`;
  (async()=>{let u={},p={};
   try{const r=await fetch(SB+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+await tok()}});u=await r.json();p=(await api("GET","profiles?select=nom,role&user_id=eq."+AU.uid))[0]||{}}catch(x){if(x.message=="auth")return loginView("Session expirée, reconnectez-vous.")}
-  const f=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—",rl=role=="superadmin"?"SuperAdmin":"Administrateur";
+  const f=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—",rl=ROLE[ME.role]||"—";
   v.innerHTML=`<h1>Mon compte</h1><div class="card"><div class="who">${av(1,p.nom||AU.email)}<div><b>${e(p.nom||"Sans nom")}</b><div class="mute">${rl}</div></div></div>
-  <dl class="fl" style="margin-top:14px"><dt>Nom</dt><dd>${e(p.nom||"—")}</dd><dt>E-mail</dt><dd>${e(AU.email)}</dd><dt>Rôle</dt><dd>${rl}</dd><dt>Compte créé le</dt><dd>${f(u.created_at)}</dd><dt>Dernière connexion</dt><dd>${f(u.last_sign_in_at)}</dd></dl>
+  <dl class="fl" style="margin-top:14px"><dt>Nom</dt><dd>${e(p.nom||"—")}</dd><dt>E-mail</dt><dd>${e(AU.email)}</dd><dt>Rôle</dt><dd>${rl}</dd>${ME.section?`<dt>Section</dt><dd>${SEC[ME.section]}</dd>`:""}<dt>Compte créé le</dt><dd>${f(u.created_at)}</dd><dt>Dernière connexion</dt><dd>${f(u.last_sign_in_at)}</dd></dl>
   ${ACE?"":`<div class="tools" style="margin-top:12px"><button class="main" id="ed">Modifier mes informations</button></div>`}</div>
   ${ACE?`<div class="card"><h2>Mon nom</h2><label class="lb" for="nm">Nom affiché</label><input id="nm" class="full" value="${e(p.nom||"")}"><br><br><button class="main" id="sn">Enregistrer le nom</button></div>
   <div class="card"><h2>Changer le mot de passe</h2><label class="lb" for="p0">Mot de passe actuel</label><input id="p0" type="password" autocomplete="current-password" class="full"><label class="lb" for="p1">Nouveau mot de passe (8 caractères minimum)</label><input id="p1" type="password" autocomplete="new-password" class="full"><label class="lb" for="p2">Confirmer le nouveau mot de passe</label><input id="p2" type="password" autocomplete="new-password" class="full"><div class="err" id="pe" role="alert"></div><button class="main" id="ps">Enregistrer le mot de passe</button></div>
@@ -202,88 +229,211 @@ function accountView(v,role){
    $("#ps").disabled=false}})()}
 let ACE=false;
 
-const S={roster:[],open:null,marks:[],num:"",modal:false,recap:null,pend:0};
-const ap=n=>{const m=S.roster.find(x=>x.numero==n);return m?m.appellation:"?"};
+
+const S={tab:"home",members:[],seances:[],pts:{},q:"",sort:"pct",sel:null,q3:"",log:[]};
+const F=[["nom_complet","Nom complet"],["appellation","Appellation (prénom d’usage)"],["classe","Classe"],["date_naissance","Date de naissance","date"],["annee_adhesion","Année d’adhésion","number"],["adresse","Adresse"],["nom_pere","Père"],["contact_pere","Téléphone du père"],["nom_mere","Mère"],["contact_mere","Téléphone de la mère"],["tuteur","Tuteur(trice)"],["contact_tuteur","Téléphone du tuteur"],["section","Section d’appartenance","sec"]];
+const ap=m=>m.appellation||m.nom_complet||"Sans nom";
+const mem=n=>S.members.find(m=>m.numero==n)||{numero:n,appellation:"?",nom_complet:"?"};
+const done=()=>S.seances.filter(s=>s.statut=="done").sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.created_at||"")<(b.created_at||"")?-1:1);
+const stt=(s,n)=>(S.pts[s.id]||{})[n]||"A";
+const cnt=s=>{let P=0,R=0;S.members.forEach(m=>{const v=stt(s,m.numero);v=="P"?P++:v=="R"&&R++});return{P,R,A:S.members.length-P-R}};
+const pct=s=>S.members.length?Math.round((cnt(s).P+cnt(s).R)/S.members.length*100):0;
+const mst=m=>{let P=0,R=0,A=0;const D=done();D.forEach(s=>{const v=stt(s,m.numero);v=="P"?P++:v=="R"?R++:A++});return{P,R,A,pct:D.length?Math.round((P+R)/D.length*100):0}};
 async function start(){
  if(!AU)return loginView();
  try{
-  if(!(await myRole())){$("#v").innerHTML=`<div class="card"><b>Accès refusé.</b><p class="mute">Ce compte n’a pas de rôle attribué. Contactez le SuperAdmin.</p><button onclick="logout()">Se déconnecter</button></div>`;return}
-  S.roster=await all("roster?select=numero,appellation&order=numero");await loadOpen();document.body.classList.add("in");render();
- }catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):fail(x)}
+  if(!(await gate(LEVEL)))return;
+  $("#v").innerHTML=`<div class="card mute">Chargement des données…</div>`;await loadAll();await loadNames();await tkLoad();S.ready=true;document.body.classList.add("in");render();
+ }catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):($("#v").innerHTML=`<div class="card"><b>Erreur de chargement.</b><p class="mute">${e(x.message)}</p><button onclick="start()">Réessayer</button></div>`)}
 }
-function fail(x){$("#v").innerHTML=`<div class="card"><b>Erreur de chargement.</b><p class="mute">${e(x.message)}</p><button onclick="start()">Réessayer</button></div>`}
-async function loadOpen(){
- const s=await api("GET","seances?select=*&statut=eq.open&limit=1");S.open=s[0]||null;
- S.marks=S.open?await api("GET","pointages?select=numero,statut,pointe_a&order=pointe_a.desc&seance_id=eq."+S.open.id):[];
+async function loadAll(){
+ const r=await Promise.all([LEVEL=="superadmin"?all("members?select=*&order=numero"):all("roster?select=numero,appellation&order=numero").then(a=>a.map(x=>Object.assign({nom_complet:"",classe:"",section:null},x))),all("seances?select=*&order=date.desc,created_at.desc"),all("pointages?select=seance_id,numero,statut,pointe_par,pointe_a,auto")]);
+ S.members=r[0];S.seances=r[1];S.pts={};S.pp={};r[2].forEach(x=>{(S.pts[x.seance_id]=S.pts[x.seance_id]||{})[x.numero]=x.statut;(S.pp[x.seance_id]=S.pp[x.seance_id]||{})[x.numero]=x});
 }
-async function act(f){try{await f()}catch(x){if(x.message=="auth")loginView("Session expirée, reconnectez-vous.");else{toast("Échec : "+x.message);try{await loadOpen()}catch(y){}render()}}}
-function renderPt(){
- const v=$("#v"),o=S.open;
- if(!o&&S.recap){const r=S.recap,L=k=>r.rows.filter(x=>x.statut==k).map(x=>e(ap(x.numero))).join(", ")||"Aucun",c=k=>r.rows.filter(x=>x.statut==k).length;
-  v.innerHTML=`<h2>Récapitulatif</h2><p class="mute">${e(r.s.lieu)}, ${e(fd(r.s.date))}. Enregistré dans la base.</p><div class="chips"><div class="cP"><b>${c("P")}</b>P</div><div class="cR"><b>${c("R")}</b>R</div><div class="cA"><b>${c("A")}</b>A</div></div><div class="card"><b>Présents</b><div class="mute">${L("P")}</div></div><div class="card"><b>Retards</b><div class="mute">${L("R")}</div></div><div class="card"><b>Absents</b><div class="mute">${L("A")}</div></div><button class="main full" onclick="S.recap=null;render()">Nouveau rassemblement</button>`;return}
- if(!o){v.innerHTML=`<h2>Nouveau rassemblement</h2><div class="card"><label class="mute" for="dt">Date</label><br><input id="dt" type="date" value="${new Date().toISOString().slice(0,10)}"><br><br><label class="mute" for="lx">Lieu</label><br><input id="lx" value="Salle principale" class="full"><br><br><button class="main full" onclick="create()">Commencer le pointage</button></div>`;return}
- const P=S.marks.filter(x=>x.statut=="P").length,R=S.marks.filter(x=>x.statut=="R").length;
- const m=S.num?S.roster.find(x=>x.numero==+S.num):null,k=m&&S.marks.find(x=>x.numero==m.numero);
- const rows=[0,1,2,3,4].map(i=>{const x=S.marks[i];return x?`<tr><td>${x.numero}</td><td>${e(ap(x.numero))}</td><td><span class="bd b${x.statut}">${x.statut}</span></td><td>${hm(x.pointe_a)}</td></tr>`:"<tr><td></td><td></td><td></td><td></td></tr>"}).join("");
- v.innerHTML=`<div class="ph"><h1>${e(o.lieu)}</h1><div class="mute">${e(fd(o.date))}</div></div>
- <div class="top"><div class="chip cP"><b>${P}</b>Présents</div><div class="chip cR"><b>${R}</b>Retards</div><button onclick="late()" ${o.retard_a?"disabled":""}><span style="font-size:18px;font-weight:600">Retard</span>${o.retard_a?`<br><span class="mute">dès ${hm(o.retard_a)}</span>`:""}</button></div>
- <div class="disp ${S.num?"":"ph"}" aria-live="polite">${S.num?e(S.num):"Saisissez le numéro du membre"}</div>
- ${S.num?(m?`<div class="card res"><div class="who">${av(m.numero,m.appellation)}<div><b>N° ${m.numero}</b><br><span class="mute">${e(m.appellation)}</span></div></div>${k?`<button onclick="undo(${m.numero})">Déjà pointé ${k.statut} · Annuler</button>`:`<button class="main chk" aria-label="${o.retard_a?"Pointer en retard":"Pointer présent"}" onclick="tap(${m.numero})">✓</button>`}</div>`:`<div class="card res">Aucun membre ne porte ce numéro.</div>`):`<div class="card res mute">Le membre apparaîtra ici.</div>`}
- <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button onclick="key('${d}')">${d}</button>`).join("")}<button onclick="key('c')" aria-label="Tout effacer">C</button><button onclick="key('0')">0</button><button onclick="key('x')" aria-label="Effacer un chiffre">⌫</button></div>
- <div class="card"><b>Derniers pointages</b><div class="sc"><table><thead><tr><th>N°</th><th>Appellation</th><th>Statut</th><th>Heure</th></tr></thead><tbody>${rows}</tbody></table></div></div>
- <button class="main full" onclick="S.modal=true;render()">Valider le rassemblement</button>
- ${S.modal?`<div class="modal"><div class="card"><h2>Valider le rassemblement ?</h2><p>${S.roster.length-P-R} membre(s) non pointé(s) seront enregistrés comme <b>Absents (A)</b>. Seul le SuperAdmin pourra ensuite modifier la liste.</p><div class="tools"><button onclick="S.modal=false;render()">Retour</button><button class="main" onclick="validate()">Valider</button></div></div></div>`:""}`;
-}
-function create(){act(async()=>{const d=$("#dt").value,l=$("#lx").value.trim();if(!d||!l)return toast("Renseignez la date et le lieu.");
- const r=await api("POST","seances",{date:d,lieu:l},{Prefer:"return=representation"});S.open=r[0];S.marks=[];render()})}
-function key(d){S.num=d=="c"?"":d=="x"?S.num.slice(0,-1):(S.num+d).slice(0,4);render()}
-function tap(n){const o=S.open,st=o.retard_a?"R":"P";S.marks.unshift({numero:n,statut:st,pointe_a:new Date().toISOString()});S.num="";render();
- S.pend++;act(()=>api("POST","pointages",{seance_id:o.id,numero:n,statut:st})).finally(()=>S.pend--)}
-function undo(n){const o=S.open;S.marks=S.marks.filter(x=>x.numero!=n);S.num="";render();
- S.pend++;act(()=>api("DELETE","pointages?seance_id=eq."+o.id+"&numero=eq."+n)).finally(()=>S.pend--)}
-function late(){const o=S.open;if(o.retard_a)return;o.retard_a=new Date().toISOString();render();act(()=>api("PATCH","seances?id=eq."+o.id,{retard_a:o.retard_a}))}
-function validate(){act(async()=>{const o=S.open;S.modal=false;await api("POST","rpc/valider_seance",{p_id:o.id});
- const rows=await all("pointages?select=numero,statut&seance_id=eq."+o.id);S.recap={s:o,rows};S.open=null;S.marks=[];S.hist=null;render()})}
-setInterval(()=>{if(S.open&&!S.pend&&!S.modal&&AU&&S.tab=="pt")api("GET","pointages?select=numero,statut,pointe_a&order=pointe_a.desc&seance_id=eq."+S.open.id).then(r=>{if(!S.pend&&JSON.stringify(r)!=JSON.stringify(S.marks)){S.marks=r;render()}}).catch(()=>{})},12000);
-S.tab="pt";S.hist=null;S.hsel=null;S.hdet={};
-const ROUTES=["home","pt","hist","tk-open","tk-att","tk-done","tk-ref","acc"];
-const TKS={open:"ouverte",att:"en_attente",done:"faite",ref:"refusee"};
+async function act(f,ok){try{await f();await loadAll();$("#md").innerHTML="";render();if(ok)toast(ok)}catch(x){if(x.message=="auth")loginView("Session expirée, reconnectez-vous.");else toast("Échec : "+x.message)}}
+const NAV=LEVEL=="superadmin"?[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Finances","euro","off"],["dt","Tâches","task"]]],["don","Données","db",[["mb","Membres","users"],["se","Séances","cal"],["lg","Journal","log"]]],["fin","Finances","euro"],["tk","Tâches","task"],["ex","Export","dl"],["cpt","Compte","key",[["ga","Gestion des comptes","shield"],["acc","Mon compte","user"]]]]
+ :[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["dt","Tâches","task"]]],["se","Présences","cal"],["us","Utilisateurs","users"],["tk","Tâches","task"],["acc","Mon compte","user"]];
+const ALLOWED=NAV.flatMap(x=>x[3]?x[3].map(c=>c[0]):[x[0]]);
+S.og={};S.sx={};S.edit=false;
+const go=p=>{location.hash="#"+p};
+const drawer=o=>document.body.classList.toggle("nav",o===undefined?!document.body.classList.contains("nav"):o);
+const pend=()=>TK.d?TK.d.t.filter(x=>x.statut=="en_attente").length:0;
 function render(){
- const r=(location.hash||"#home").slice(1);S.tab=ROUTES.includes(r)?r:"home";
- const grp=S.tab=="home"?"home":(S.tab=="pt"||S.tab=="hist")?"pointages":S.tab.startsWith("tk")?"taches":"acc";
- $("#tb").innerHTML=[["home","Accueil","home","home"],["pointages","Pointages","check","pt"],["taches","Tâches","task","tk-open"],["acc","Mon compte","user","acc"]].map(([g,l,i,to])=>`<a class="tab" href="#${to}" aria-current="${grp==g}">${ic(i,22)}<span>${l}</span></a>`).join("");
- const sub={pointages:[["pt","Nouveau pointage"],["hist","Présences enregistrées"]],taches:[["tk-open","En cours"],["tk-att","En attente de validation"],["tk-done","Faites"],["tk-ref","Refusées"]]}[grp];
- $("#sn").innerHTML=sub?sub.map(([k,l])=>{const n=k.startsWith("tk")&&TK.d?TK.d.t.filter(x=>x.statut==TKS[k.slice(3)]).length:null;return `<a href="#${k}" aria-current="${S.tab==k}">${l}${n!==null?` (${n})`:""}</a>`}).join(""):"";
- const v=$("#v");
- if(S.tab.startsWith("tk")){TK.fix=true;TK.f=S.tab.slice(3);tasksView(v,"admin");return}
- ({home:homeA,pt:renderPt,hist:hist,acc:()=>{ACE=false;accountView(v,"admin")}})[S.tab](v)}
-window.addEventListener("hashchange",()=>{if(AU&&document.body.classList.contains("in")){render();scrollTo(0,0)}});
-async function hist(v){
- v.innerHTML=`<h1>Présences enregistrées</h1><p class="mute">Consultation uniquement.</p><div id="hl"><div class="card mute">Chargement…</div></div>`;
- try{await loadHist();drawH()}
- catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):$("#hl").innerHTML=`<div class="card">Erreur : ${e(x.message)}<br><br><button onclick="S.hist=null;render()">Réessayer</button></div>`}}
-function drawH(){const N=S.roster.length;
- $("#hl").innerHTML=S.hist.length?S.hist.map(s=>{const op=S.hsel==s.id,t=s.st,p=t?t.p:0,r=t?t.r:0,a=Math.max(N-p-r,0);
-  return `<div class="card hx"><button class="hrow" aria-expanded="${op}" onclick="openH('${s.id}')"><span class="hd8"><b>${e(fd(s.date))}</b><span class="mute">${e(s.lieu)}</span></span>${t?`<span class="stk" aria-hidden="true"><i class="sp" style="flex:${p}"></i><i class="sr" style="flex:${r}"></i><i class="sa" style="flex:${a}"></i></span><span class="pc">${N?Math.round((p+r)/N*100):0}%</span>`:""}</button>${op?`<div class="det">${detH(s.id)}</div>`:""}</div>`}).join(""):`<div class="card"><b>Aucune présence enregistrée.</b><p class="mute">Les séances validées apparaîtront ici.</p></div>`}
-function detH(id){const d=S.hdet[id];if(!d)return `<p class="mute">Chargement…</p>`;const m={};d.forEach(x=>m[x.numero]=x.statut);
- return ["P","R","A"].map(k=>{const L=S.roster.filter(x=>(m[x.numero]||"A")==k);return `<h3>${{P:"Présents",R:"Retards",A:"Absents"}[k]} (${L.length})</h3><div class="pills">${L.map(x=>`<span class="pill b${k}">${x.numero} · ${e(x.appellation)}</span>`).join("")||'<span class="mute">Aucun</span>'}</div>`}).join("")}
-async function openH(id){S.hsel=S.hsel==id?null:id;drawH();if(S.hsel&&!S.hdet[id]){try{S.hdet[id]=await all("pointages?select=numero,statut&seance_id=eq."+id);drawH()}catch(x){toast("Échec : "+x.message)}}}
+ const V={home,dp,dt,mb,se,lg,fin,us,tk:v=>tasksView(v),ex,ga,acc:v=>{ACE=false;accountView(v,LEVEL)}},p=(location.hash||"#home").slice(1);S.tab=V[p]&&ALLOWED.includes(p)?p:"home";
+ const link=(c,sz)=>c[3]=="off"?`<span class="ni off" aria-disabled="true">${ic(c[2],sz)}${c[1]}<span class="soon">Bientôt</span></span>`:`<a href="#${c[0]}" class="ni" aria-current="${S.tab==c[0]}">${ic(c[2],sz)}${c[1]}${c[0]=="tk"&&pend()?`<span class="nb" title="Tâches à valider">${pend()}</span>`:""}</a>`;
+ $("#nav").innerHTML=NAV.map(it=>{if(!it[3])return link(it,19);
+  const open=S.og[it[0]]!==undefined?S.og[it[0]]:it[3].some(c=>c[0]==S.tab);
+  return `<button class="ni gh" aria-expanded="${open}" onclick="S.og['${it[0]}']=${!open};render()">${ic(it[2],19)}${it[1]}<span class="chv">${ic("chev",16)}</span></button><div class="sub" ${open?"":"hidden"}>${it[3].map(c=>link(c,18)).join("")}</div>`}).join("");
+ $("#sf").innerHTML=`<button class="ni" onclick="logout()">${ic("out",19)}Se déconnecter</button><div class="em">${e(AU?AU.email:"")}</div>`;
+ const flat=NAV.flatMap(x=>x[3]?x[3]:[x]);$("#pt").textContent=(flat.find(x=>x[0]==S.tab)||["","Accueil"])[1];
+ drawer(false);V[S.tab]($("#v"))}
+window.addEventListener("hashchange",()=>{if(S.ready){render();scrollTo(0,0)}});
+function spark(D){const L=D.slice(-8);return `<svg viewBox="0 0 ${Math.max(L.length,4)*40} 72" width="100%" role="img" aria-label="Taux de présence">${L.map((s,i)=>{const p=pct(s),h=p*.46;return `<rect class="fP" x="${8+i*40}" y="${54-h}" width="26" height="${h}" rx="3"/><text x="${21+i*40}" y="${50-h}" text-anchor="middle">${p}</text><text x="${21+i*40}" y="68" text-anchor="middle">${ds(s.date)}</text>`}).join("")}</svg>`}
+function ring(c){const sz=150,t=c.P+c.R+c.A||1,R=sz/2-11,L=2*Math.PI*R;let o=0;const g=(n,k)=>{const l=n/t*L,x=`<circle cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="var(--${k})" stroke-width="14" stroke-dasharray="${l} ${L-l}" stroke-dashoffset="${-o}" transform="rotate(-90 ${sz/2} ${sz/2})"/>`;o+=l;return x};
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" role="img" aria-label="Répartition des présents, retards et absents"><circle cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>${g(c.P,"p")}${g(c.R,"r")}${g(c.A,"a")}<text x="50%" y="55%" text-anchor="middle" class="rt">${Math.round((c.P+c.R)/t*100)}%</text></svg>`}
+function dp(v){
+ const D=done(),n=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+ if(!D.length){v.innerHTML=`<div class="script">Bonjour</div><p class="mute">${n}</p><div class="card"><b>Aucune présence enregistrée pour l’instant.</b><p class="mute">Les chiffres apparaîtront après le premier pointage validé d’un administrateur. Vous pouvez aussi ajouter une séance passée.</p><button class="main" onclick="go('se')">Ouvrir les séances</button></div>`;return}
+ const P=D.map(pct),avg=Math.round(P.reduce((a,x)=>a+x,0)/P.length),last=D[D.length-1],c=cnt(last),l=P[P.length-1];
+ const risk=S.members.map(m=>({m,...mst(m)})).sort((x,y)=>x.pct-y.pct).slice(0,5);
+ const tR=D.reduce((a,s)=>a+cnt(s).R,0),tA=D.reduce((a,s)=>a+cnt(s).A,0);
+ v.innerHTML=`<section class="hero card"><div class="rg">${ring(c)}</div><div><div class="script">Bonjour</div><p class="mute">${n}</p><h2>Dernière séance : ${e(fd(last.date))}</h2><p class="mute">${e(last.lieu)}</p><div class="chips"><div class="cP"><b>${c.P}</b>Présents</div><div class="cR"><b>${c.R}</b>Retards</div><div class="cA"><b>${c.A}</b>Absents</div></div></div></section>
+ <div class="kpis"><div class="card"><b>${avg}%</b><span class="mute">Présence moyenne</span></div><div class="card"><b>${l-avg>=0?"+":""}${l-avg} pt</b><span class="mute">Dernière séance vs moyenne</span></div><div class="card"><b>${tR}</b><span class="mute">Retards au total</span></div><div class="card"><b>${tA}</b><span class="mute">Absences au total</span></div></div>
+ <div class="two2"><div class="card"><h2>Évolution de la présence</h2>${spark(D)}</div><div class="card"><h2>Membres à suivre</h2>${risk.map(x=>`<button class="rk" onclick="fiche(${x.m.numero})">${av(x.m.numero,ap(x.m))}<span><b>${e(ap(x.m))}</b><br><span class="mute">N° ${x.m.numero}, ${x.A} abs., ${x.R} ret.</span></span><span class="bd ${x.pct<50?"bA":"bR"}">${x.pct}%</span></button>`).join("")}</div></div>`}
+function mb(v){
+ v.innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="Numéro ou nom" value="${e(S.q)}" aria-label="Rechercher"><select id="so" aria-label="Trier"><option value="pct">Assiduité (du plus bas)</option><option value="num">Numéro</option><option value="A">Absences</option><option value="R">Retards</option></select><button class="main" onclick="formM()">Ajouter un membre</button></div><div class="mute" id="mc"></div><div class="sc" id="mt"></div></div>`;
+ $("#so").value=S.sort;$("#q").oninput=x=>{S.q=x.target.value;drawM()};$("#so").onchange=x=>{S.sort=x.target.value;drawM()};drawM();
+}
+function drawM(){
+ const q=S.q.toLowerCase().trim();
+ const L=S.members.filter(m=>!q||String(m.numero)==q||m.nom_complet.toLowerCase().includes(q)||m.appellation.toLowerCase().includes(q)).map(m=>({m,...mst(m)}));
+ L.sort(S.sort=="num"?(a,b)=>a.m.numero-b.m.numero:S.sort=="pct"?(a,b)=>a.pct-b.pct:(a,b)=>b[S.sort]-a[S.sort]);
+ $("#mc").textContent=L.length+" membre(s)";
+ $("#mt").innerHTML=`<table><thead><tr><th>N°</th><th>Appellation</th><th>Nom complet</th><th>Classe</th><th>Section</th><th>Assiduité</th><th>P</th><th>R</th><th>A</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.m.numero}</td><td>${e(ap(x.m))}</td><td>${e(x.m.nom_complet)}</td><td>${e(x.m.classe)}</td><td>${e(SEC[x.m.section]||"—")}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${x.pct}%"></i></div>${x.pct}%</div></td><td>${x.P}</td><td>${x.R}</td><td>${x.A}</td><td><button onclick="fiche(${x.m.numero})">Fiche</button> <button onclick="formM(${x.m.numero})">Modifier</button></td></tr>`).join("")||`<tr><td colspan="10" class="mute">Aucun membre ne correspond.</td></tr>`}</tbody></table>`;
+}
+function fiche(n){const m=mem(n),x=mst(m),D=done(),f=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR"):"";
+ $("#md").innerHTML=`<div class="modal" onclick="if(event.target==this)$('#md').innerHTML=''"><div class="card" role="dialog" aria-label="Fiche du membre"><h2>N° ${e(m.numero)} · ${e(m.nom_complet||ap(m))}</h2><p class="mute">Appellation : ${e(ap(m))}. Assiduité ${x.pct}% (${x.P} P, ${x.R} R, ${x.A} A).</p>
+ <div class="dots" aria-label="Historique">${D.slice(-16).map(s=>`<span class="b${stt(s,n)}" title="${e(fd(s.date))}">${stt(s,n)}</span>`).join("")}</div><br>
+ <dl class="fl">${[["Section",SEC[m.section]||""],["Classe",m.classe],["Naissance",f(m.date_naissance)],["Année d’adhésion",m.annee_adhesion],["Adresse",m.adresse],["Père",[m.nom_pere,m.contact_pere].filter(Boolean).join(", ")],["Mère",[m.nom_mere,m.contact_mere].filter(Boolean).join(", ")],["Tuteur",[m.tuteur,m.contact_tuteur].filter(Boolean).join(", ")]].map(([k,y])=>`<dt>${k}</dt><dd>${e(y)||"—"}</dd>`).join("")}</dl>
+ <div class="tools" style="margin-top:12px"><button onclick="$('#md').innerHTML=''">Fermer</button><button class="main" onclick="formM(${n})">Modifier</button></div></div></div>`}
+function formM(n){
+ const m=n?mem(n):{numero:Math.max(0,...S.members.map(x=>x.numero))+1};
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Membre"><h2>${n?"Modifier le membre":"Nouveau membre"}</h2><label class="mute" for="f_numero">N°</label><br><input id="f_numero" type="number" min="1" value="${e(m.numero)}" class="full">${F.map(([k,l,t])=>`<br><label class="mute" for="f_${k}">${l}</label><br>${t=="sec"?`<select id="f_${k}" class="full"><option value="">Aucune</option>${Object.entries(SEC).map(([a,b])=>`<option value="${a}" ${m[k]==a?"selected":""}>${b}</option>`).join("")}</select>`:`<input id="f_${k}" type="${t||"text"}" value="${e(m[k])}" class="full">`}`).join("")}<div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveM(${n||"null"})">Enregistrer</button>${n?`<button onclick="askDel(${n})" style="color:var(--a)">Supprimer</button>`:""}</div></div></div>`}
+function saveM(old){
+ const g=k=>$("#f_"+k).value.trim(),o={},n=parseInt(g("numero"),10);
+ F.forEach(([k,l,t])=>{o[k]=t=="sec"?(g(k)||null):t=="date"?(g(k)||null):t=="number"?(g(k)?parseInt(g(k),10):null):g(k)});
+ if(!n||n<1)return toast("Le numéro est obligatoire.");
+ if(!o.nom_complet&&!o.appellation)return toast("Renseignez au moins le nom ou l’appellation.");
+ if(S.members.some(m=>m.numero==n&&m.numero!=old))return toast("Ce numéro est déjà attribué à un autre membre.");
+ o.numero=n;
+ act(()=>old?api("PATCH","members?numero=eq."+old,o):api("POST","members",o),old?"Membre modifié.":"Membre ajouté.");
+}
+function askDel(n){const m=mem(n);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer ce membre ?</h2><p>N° ${e(m.numero)} · ${e(m.nom_complet||ap(m))}. Sa fiche et tous ses pointages seront supprimés. Cette action est définitive.</p><div class="tools"><button onclick="formM(${n})">Retour</button><button class="main" onclick="delM(${n})">Supprimer</button></div></div></div>`}
+function delM(n){act(()=>api("DELETE","members?numero=eq."+n),"Membre supprimé.")}
 
-async function loadHist(){if(S.hist)return;const s=await api("GET","seances?select=*&statut=eq.done&order=date.desc,created_at.desc&limit=40"),t=await api("GET","seance_stats?select=*").catch(()=>[]),m={};t.forEach(x=>m[x.seance_id]=x);S.hist=s.map(x=>Object.assign({},x,{st:m[x.id]||null}))}
-async function homeA(v){
- v.innerHTML=`<div class="script">Bonjour</div><div class="card mute">Chargement…</div>`;
- let nom="";
- try{const r=await Promise.all([loadHist(),tkLoad(),api("GET","profiles?select=nom&user_id=eq."+AU.uid)]);nom=(r[2][0]||{}).nom||""}catch(x){if(x.message=="auth")return loginView("Session expirée, reconnectez-vous.")}
- if(S.tab!="home")return;
- const o=S.open,last=(S.hist||[])[0],N=S.roster.length,T=TK.d?TK.d.t:[],mine=T.filter(t=>t.statut=="ouverte").sort((a,b)=>a.delai<b.delai?-1:1),att=T.filter(t=>t.statut=="en_attente"&&t.cree_par==AU.uid).length;
- const P=S.marks.filter(x=>x.statut=="P").length,R=S.marks.filter(x=>x.statut=="R").length,lp=last&&last.st?last.st.p:0,lr=last&&last.st?last.st.r:0;
- v.innerHTML=`<div class="script">Bonjour${nom?" "+e(nom.split(" ")[0]):""}</div><p class="mute" style="margin-bottom:14px">${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</p>
- ${o?`<section class="card herolive"><div class="hd2"><h2 style="margin:0"><span class="live"></span>Séance en cours</h2></div><p class="mute">${e(o.lieu)}, ${e(fd(o.date))}</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="cP"><b>${P}</b>Présents</div><div class="cR"><b>${R}</b>Retards</div></div><a class="main" href="#pt" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;font-weight:800">Reprendre le pointage</a></section>`
- :`<section class="card"><h2>Prêt pour la prochaine séance ?</h2><p class="mute">Aucune séance n’est ouverte pour le moment. Lancez un nouveau pointage dès l’arrivée des premiers membres.</p><a class="main" href="#pt" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;font-weight:800">Nouveau pointage</a></section>`}
- <div class="tiles"><a href="#pt"><span class="i">${ic("check",22)}</span>Nouveau pointage<small>${o?"En cours":"Démarrer"}</small></a><a href="#hist"><span class="i">${ic("list",22)}</span>Présences<small>Consulter</small></a><a href="#tk-open"><span class="i">${ic("task",22)}</span>Tâches<small>${mine.length} en cours</small></a><a href="#acc"><span class="i">${ic("user",22)}</span>Mon compte<small>Mes informations</small></a></div>
- ${last?`<section class="card"><div class="hd2"><h2 style="margin:0">Dernière séance</h2><a class="lk" href="#hist">Voir</a></div><p class="mute">${e(fd(last.date))}, ${e(last.lieu)}</p>${last.st?`<div style="display:flex;align-items:center;gap:14px"><span class="big">${N?Math.round((lp+lr)/N*100):0}%</span><div style="flex:1"><div class="stk" style="width:100%" aria-hidden="true"><i class="sp" style="flex:${lp}"></i><i class="sr" style="flex:${lr}"></i><i class="sa" style="flex:${Math.max(N-lp-lr,0)}"></i></div><p class="mute" style="margin:6px 0 0">${lp} présents, ${lr} retards, ${Math.max(N-lp-lr,0)} absents</p></div></div>`:""}</section>`:""}
- <section class="card"><div class="hd2"><h2 style="margin:0">Mes échéances</h2><a class="lk" href="#tk-open">Toutes les tâches</a></div>
- ${TK.err?`<p class="mute">Tâches indisponibles pour le moment.</p>`:`${att?`<p class="mute">${att} de vos propositions attendent la validation du SuperAdmin.</p>`:""}${mine.slice(0,3).map(t=>`<div class="tl"><div><b>${e(t.nom)}</b><div class="mute">Délai : ${fdd(t.delai)}${isLate(t)?` <span class="late">en retard</span>`:""}</div></div><b>${t.progression}%</b></div>`).join("")||`<p class="mute">Aucune tâche en cours. Bravo !</p>`}`}</section>`}
+function se(v){
+ const L=S.seances,s=L.find(x=>x.id==S.sel)||L[0];
+ if(!s){v.innerHTML=`<h1>Séances</h1><div class="card"><b>Aucune séance.</b><p class="mute">Ajoutez une séance passée ou attendez le premier pointage.</p><button class="main" onclick="formS()">Ajouter une séance</button></div>`;return}
+ const q=S.q3.toLowerCase().trim(),n=cnt(s);
+ v.innerHTML=`<div class="hd2"><h1>${LEVEL=="superadmin"?"Séances":"Présences"}</h1>${LEVEL=="superadmin"?`<button class="main" onclick="formS()">Ajouter une séance</button>`:""}</div>
+ <div class="lay"><div>${L.map(x=>`<button class="sl ${x.id==s.id?"on":""}" onclick="S.sel='${x.id}';S.edit=false;render()"><b>${e(fd(x.date))}</b><br><span class="mute">${e(x.lieu)}, ${pct(x)}% présents${x.statut=="open"?" · en cours":""}</span></button>`).join("")}</div>
+ <div class="card" style="margin-top:0"><h2>${e(s.lieu)}, ${e(fd(s.date))}</h2>
+ ${LEVEL=="superadmin"?`<div class="tools"><button onclick="formS('${s.id}')">Modifier la séance</button><button onclick="S.edit=!S.edit;render()">${S.edit?"Terminer les corrections":"Corriger les statuts"}</button><button onclick="askDelS('${s.id}')" style="color:var(--a)">Supprimer</button></div>`:""}
+ <div class="chips"><div class="cP"><b>${n.P}</b>Présents</div><div class="cR"><b>${n.R}</b>Retards</div><div class="cA"><b>${n.A}</b>Absents</div></div>${traceS(s)}
+ ${S.edit&&LEVEL=="superadmin"?`<p class="mute">Chaque correction est inscrite au journal.</p><input type="search" placeholder="Numéro ou nom, puis Entrée" value="${e(S.q3)}" onchange="S.q3=this.value;render()" aria-label="Rechercher un membre"><br><br><div class="sc"><table><thead><tr><th>N°</th><th>Appellation</th><th>Nom complet</th><th>Statut</th><th>Pointé par</th></tr></thead><tbody>${S.members.filter(m=>!q||String(m.numero)==q||m.nom_complet.toLowerCase().includes(q)||m.appellation.toLowerCase().includes(q)).map(m=>{const c=stt(s,m.numero);return `<tr><td>${m.numero}</td><td>${e(ap(m))}</td><td>${e(m.nom_complet)}</td><td><select aria-label="Statut de ${e(ap(m))}" onchange="setS('${s.id}',${m.numero},this.value)">${["P","R","A"].map(y=>`<option ${c==y?"selected":""}>${y}</option>`).join("")}</select></td><td class="mute">${trM(s,m.numero)}</td></tr>`}).join("")}</tbody></table></div>`
+ :["P","R","A"].map(k=>{const M=S.members.filter(m=>stt(s,m.numero)==k);return `<h3>${{P:"Présents",R:"Retards",A:"Absents"}[k]} (${M.length})</h3><div class="pills">${M.map(m=>`<span class="pill b${k}" title="${trM(s,m.numero)}">${m.numero} · ${e(ap(m))}</span>`).join("")||'<span class="mute">Aucun</span>'}</div>`}).join("")}</div></div>`}
+function setS(sid,n,val){(S.pts[sid]=S.pts[sid]||{})[n]=val;
+ act(()=>api("POST","pointages?on_conflict=seance_id,numero",{seance_id:sid,numero:n,statut:val,auto:false},{Prefer:"resolution=merge-duplicates,return=minimal"}),"Statut modifié et inscrit au journal.")}
+function formS(id){const s=id?S.seances.find(x=>x.id==id):{date:new Date().toISOString().slice(0,10),lieu:"Salle principale"};
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Séance"><h2>${id?"Modifier la séance":"Nouvelle séance"}</h2><label class="mute" for="s_d">Date</label><br><input id="s_d" type="date" value="${e(s.date)}" class="full"><br><label class="mute" for="s_l">Lieu</label><br><input id="s_l" value="${e(s.lieu)}" class="full">${id?"":`<p class="mute">Tous les membres sont d’abord marqués absents. Corrigez ensuite les statuts dans la liste.</p>`}<div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveS(${id?`'${id}'`:"null"})">Enregistrer</button></div></div></div>`}
+function saveS(id){const d=$("#s_d").value,l=$("#s_l").value.trim();if(!d||!l)return toast("Renseignez la date et le lieu.");
+ act(async()=>{if(id)await api("PATCH","seances?id=eq."+id,{date:d,lieu:l});else{const r=await api("POST","seances",{date:d,lieu:l,statut:"done"},{Prefer:"return=representation"});S.sel=r[0].id}},id?"Séance modifiée.":"Séance ajoutée.")}
+function askDelS(id){const s=S.seances.find(x=>x.id==id);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer cette séance ?</h2><p>${e(fd(s.date))}, ${e(s.lieu)}. Tous ses pointages seront supprimés. Cette action est définitive.</p><div class="tools"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="delS('${id}')">Supprimer</button></div></div></div>`}
+function delS(id){S.sel=null;act(()=>api("DELETE","seances?id=eq."+id),"Séance supprimée.")}
+async function lg(v){
+ v.innerHTML=`<div class="card mute">Chargement du journal…</div>`;
+ try{const L=await api("GET","corrections?select=*&order=a.desc&limit=300");
+  v.innerHTML=`<div class="card"><h2>Journal des corrections</h2>${L.length?`<div class="sc"><table><thead><tr><th>Date</th><th>Séance</th><th>Membre</th><th>Modification</th><th>Par</th></tr></thead><tbody>${L.map(l=>{const s=S.seances.find(x=>x.id==l.seance_id);return `<tr><td>${new Date(l.a).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${s?e(ds(s.date)+", "+s.lieu):"—"}</td><td>N° ${e(l.numero)} ${e(ap(mem(l.numero)))}</td><td>${e(l.ancien)} → ${e(l.nouveau)}</td><td>${e(who(l.par))}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="mute">Aucune correction pour l’instant.</p>`}</div>`}
+ catch(x){x.message=="auth"?loginView("Session expirée."):v.innerHTML=`<div class="card">Erreur : ${e(x.message)}</div>`}
+}
+function csv(){
+ const rows=[["Date","Lieu","N°","Nom complet","Appellation","Statut"]];
+ done().forEach(s=>S.members.forEach(m=>rows.push([s.date,s.lieu,m.numero,m.nom_complet,ap(m),stt(s,m.numero)])));
+ const q=c=>'"'+String(c).replace(/"/g,'""')+'"';
+ const b=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(";")).join("\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="presences.csv";a.click();
+}
+function ex(v){
+ const D=[...done()].reverse(),n=D.filter(x=>S.sx[x.id]).length;
+ v.innerHTML=`<h1>Export</h1><p class="mute">Cochez les séances à exporter, puis choisissez le format.</p>
+ <div class="card"><div class="hd2"><h2 style="margin:0">Séances enregistrées (${D.length})</h2><label class="chk2"><input type="checkbox" ${D.length&&n==D.length?"checked":""} onchange="selAll(this.checked)"> Tout sélectionner</label></div>
+ ${D.length?D.map(x=>`<label class="sx"><input type="checkbox" ${S.sx[x.id]?"checked":""} onchange="S.sx['${x.id}']=this.checked;render()"><span><b>${e(fd(x.date))}</b><br><span class="mute">${e(x.lieu)}, ${pct(x)}% présents</span></span></label>`).join(""):`<p class="mute">Aucune séance validée pour l’instant.</p>`}</div>
+ <div class="card"><h2>Format</h2><div class="seg" role="radiogroup" aria-label="Format du fichier">${[["csv","CSV (.csv)"],["xlsx","Excel (.xlsx)"]].map(([k,l])=>`<button role="radio" aria-checked="${(S.fmt||"csv")==k}" onclick="S.fmt='${k}';render()">${l}</button>`).join("")}</div>
+ <p class="mute" style="margin-top:12px">Colonne 1 : n. Colonne 2 : Appellation. Ensuite une colonne par séance : la date en première ligne, puis le statut (P, R ou A) de chaque membre.</p>
+ <button class="main" ${n?"":"disabled"} onclick="doEx()">${ic("dl",18)} Exporter ${n} séance${n>1?"s":""}</button></div>`}
+function selAll(c){done().forEach(x=>S.sx[x.id]=c);render()}
+function table(){const D=done().filter(x=>S.sx[x.id]);
+ const H=D.map(x=>{const d=new Date(x.date+"T12:00").toLocaleDateString("fr-FR");return D.filter(y=>y.date==x.date).length>1?d+" ("+x.lieu+")":d});
+ const r=[["n","Appellation"].concat(H)];S.members.forEach(m=>r.push([m.numero,ap(m)].concat(D.map(x=>stt(x,m.numero)))));return r}
+const lib=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";t.onload=ok;t.onerror=ko;document.head.appendChild(t)});
+function saveFile(b,n){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+async function doEx(){const T=table(),st=new Date().toISOString().slice(0,10);
+ if((S.fmt||"csv")=="csv"){const q=c=>'"'+String(c==null?"":c).replace(/"/g,'""')+'"';saveFile(new Blob(["\ufeff"+T.map(r=>r.map(q).join(";")).join("\n")],{type:"text/csv;charset=utf-8"}),"presences-"+st+".csv");return toast("Fichier CSV téléchargé.")}
+ try{await lib();const wb=XLSX.utils.book_new(),w=XLSX.utils.aoa_to_sheet(T);w["!cols"]=T[0].map((_,i)=>({wch:i==1?24:i==0?6:Math.max(11,String(T[0][i]).length+2)}));XLSX.utils.book_append_sheet(wb,w,"Présences");XLSX.writeFile(wb,"presences-"+st+".xlsx");toast("Fichier Excel téléchargé.")}
+ catch(x){toast("Excel indisponible : essayez le format CSV.")}}
+
+const fdt=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Jamais";
+const rb=a=>`<span class="tag ${a.role=="superadmin"?"bR":a.role=="admin"?"tb":"bP"}">${ROLE[a.role]}</span>`;
+const actOf=a=>{const T=TK.d?TK.d.t:[];return{f:T.filter(x=>x.fait_par==a.user_id).length,o:T.filter(x=>x.statut=="ouverte"&&(x.attrib_type=="toutes"||(x.attrib_type=="personne"&&x.attrib_user==a.user_id)||(x.attrib_type=="section"&&a.section&&x.attrib_section==a.section))),p:Object.values(S.pp).reduce((n,P)=>n+Object.values(P).filter(y=>!y.auto&&y.pointe_par==a.user_id).length,0)}};
+async function ga(v){
+ v.innerHTML=`<div class="hd2"><h1>Gestion des comptes</h1><button class="main" onclick="formA()">Ajouter un compte</button></div><div id="al"><div class="card mute">Chargement…</div></div>`;
+ try{S.adm=await api("POST","rpc/lister_admins",{});drawA()}
+ catch(x){x.message=="auth"?loginView("Session expirée."):$("#al").innerHTML=`<div class="card"><b>Impossible de charger la liste.</b><p class="mute">${e(x.message)}</p><p class="mute">Si le message évoque une fonction introuvable, exécutez le script 08_roles_sections.sql dans Supabase.</p></div>`}}
+async function us(v){
+ v.innerHTML=`<h1>Utilisateurs</h1><p class="mute">Supervision : rôle, section et activité de chaque compte.</p><div id="al"><div class="card mute">Chargement…</div></div>`;
+ try{S.adm=await api("POST","rpc/lister_admins",{});drawA()}
+ catch(x){x.message=="auth"?loginView("Session expirée."):$("#al").innerHTML=`<div class="card"><b>Impossible de charger la liste.</b><p class="mute">${e(x.message)}</p></div>`}}
+function drawA(){const sa=LEVEL=="superadmin";
+ $("#al").innerHTML=`<div class="card"><div class="sc"><table><thead><tr><th>Nom</th>${sa?"<th>E-mail</th>":""}<th>Rôle</th><th>Section</th><th>Dernière connexion</th>${sa?"":"<th>Tâches finies</th><th>Pointages</th>"}<th></th></tr></thead><tbody>${S.adm.map(a=>{const c=actOf(a);return `<tr><td>${e(a.nom||"—")}</td>${sa?`<td>${e(a.email)}</td>`:""}<td>${rb(a)}</td><td>${e(SEC[a.section]||"—")}</td><td>${fdt(a.last_sign_in_at)}</td>${sa?"":`<td>${c.f}</td><td>${c.p}</td>`}<td><button onclick="fiA('${a.user_id}')">Consulter</button>${sa&&a.role!="superadmin"?` <button onclick="formC('${a.user_id}')">Modifier</button> <button onclick="askDelA('${a.user_id}')" style="color:var(--a)">Supprimer</button>`:""}</td></tr>`}).join("")}</tbody></table></div></div>`}
+function fiA(id){const a=S.adm.find(x=>x.user_id==id),c=actOf(a),sa=LEVEL=="superadmin";
+ $("#md").innerHTML=`<div class="modal" onclick="if(event.target==this)$('#md').innerHTML=''"><div class="card" role="dialog" aria-label="Compte"><div class="who">${av(1,a.nom||a.email)}<div><h2 style="margin:0">${e(a.nom||"Sans nom")}</h2><div class="mute">${ROLE[a.role]}${a.section?", section "+e(SEC[a.section]):""}</div></div></div>
+ <dl class="fl" style="margin-top:14px">${sa?`<dt>E-mail</dt><dd>${e(a.email)}</dd>`:""}<dt>Créé le</dt><dd>${fdt(a.created_at)}</dd><dt>Dernière connexion</dt><dd>${fdt(a.last_sign_in_at)}</dd><dt>Tâches finies</dt><dd>${c.f}</dd><dt>Pointages saisis</dt><dd>${c.p}</dd></dl>
+ <h3>Tâches en cours qui lui sont attribuées (${c.o.length})</h3>${c.o.map(t=>`<div class="tl"><div><b>${e(t.nom)}</b><div class="mute">Délai : ${fdd(t.delai)}${isLate(t)?` <span class="late">en retard</span>`:""}</div></div><b>${t.progression}%</b></div>`).join("")||`<p class="mute">Aucune.</p>`}
+ ${sa&&a.role!="superadmin"?`<h3>Nouveau mot de passe</h3><div class="tools"><input id="np" type="text" placeholder="8 caractères minimum" autocomplete="off"><button onclick="setPw('${id}')">Définir</button></div>`:""}
+ <div class="tools" style="margin-top:8px"><button class="main" onclick="$('#md').innerHTML=''">Fermer</button></div></div></div>`}
+async function setPw(id){try{await api("POST","rpc/definir_mot_de_passe",{p_id:id,p_password:$("#np").value});toast("Mot de passe défini. Communiquez-le à la personne.");$("#np").value=""}catch(x){toast("Échec : "+x.message)}}
+const secSel=(id,v)=>`<div id="${id}_w" ${v=="user"?"":"hidden"}><label class="lb" for="${id}">Section</label><select id="${id}" class="full">${Object.entries(SEC).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></div>`;
+function formA(ex){S.am=!!ex;
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Nouveau compte"><h2>Ajouter un compte</h2>
+ <label class="lb" for="a_n">Nom</label><input id="a_n" class="full"><label class="lb" for="a_e">Adresse e-mail</label><input id="a_e" type="email" class="full">
+ <label class="lb" for="a_r">Niveau</label><select id="a_r" class="full" onchange="$('#a_sec_w').hidden=this.value!='user'"><option value="user">Utilisateur</option><option value="admin">Admin (supervision)</option></select>${secSel("a_sec","user")}
+ ${ex?`<p class="mute">Le compte doit déjà exister dans Supabase (Authentication, Users). Cette action lui donne seulement le rôle choisi.</p>`:`<label class="lb" for="a_p">Mot de passe provisoire (8 caractères minimum)</label><input id="a_p" type="text" autocomplete="off" class="full">`}
+ <div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="addA()">${ex?"Attribuer le rôle":"Créer le compte"}</button></div>
+ <p class="mute"><a href="#" onclick="formA(${!ex});return false" style="color:var(--blue)">${ex?"Créer un nouveau compte à la place":"Le compte existe déjà dans Supabase ?"}</a></p></div></div>`}
+async function addA(){const n=$("#a_n").value.trim(),m=$("#a_e").value.trim().toLowerCase(),p=$("#a_p")?$("#a_p").value:"",r=$("#a_r").value,sc=r=="user"?$("#a_sec").value:null;
+ if(!m.includes("@"))return toast("Adresse e-mail invalide.");
+ if(!S.am&&p.length<8)return toast("Mot de passe provisoire : 8 caractères minimum.");
+ try{S.am?await api("POST","rpc/attribuer_role",{p_email:m,p_nom:n,p_role:r,p_section:sc}):await api("POST","rpc/creer_admin",{p_email:m,p_password:p,p_nom:n,p_role:r,p_section:sc});$("#md").innerHTML="";toast("Compte ajouté.");ga($("#v"))}
+ catch(x){toast("Échec : "+x.message)}}
+function formC(id){const a=S.adm.find(x=>x.user_id==id);
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Modifier le compte"><h2>Modifier ${e(a.nom||a.email)}</h2>
+ <label class="lb" for="c_r">Niveau</label><select id="c_r" class="full" onchange="$('#c_sec_w').hidden=this.value!='user'"><option value="user" ${a.role=="user"?"selected":""}>Utilisateur</option><option value="admin" ${a.role=="admin"?"selected":""}>Admin (supervision)</option></select>${secSel("c_sec",a.role)}
+ <div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveC('${id}')">Enregistrer</button></div></div></div>`;
+ if(a.section)$("#c_sec").value=a.section}
+async function saveC(id){const r=$("#c_r").value;try{await api("POST","rpc/modifier_compte",{p_id:id,p_role:r,p_section:r=="user"?$("#c_sec").value:null});$("#md").innerHTML="";toast("Compte modifié.");ga($("#v"))}catch(x){toast("Échec : "+x.message)}}
+function askDelA(id){const a=S.adm.find(x=>x.user_id==id);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer cet administrateur ?</h2><p>${e(a.nom||a.email)} (${e(a.email)}) ne pourra plus se connecter. Les pointages qu’il a enregistrés sont conservés.</p><div class="tools"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="delA('${id}')">Supprimer</button></div></div></div>`}
+async function delA(id){try{await api("POST","rpc/supprimer_admin",{p_id:id});$("#md").innerHTML="";toast("Administrateur supprimé.");ga($("#v"))}catch(x){toast("Échec : "+x.message)}}
+
+const traceS=s=>{const P=S.pp[s.id]||{},c={};let au=0;Object.values(P).forEach(x=>{if(x.auto)au++;else c[x.pointe_par]=(c[x.pointe_par]||0)+1});
+ return `<p class="trace">Séance ouverte par ${e(who(s.created_by))} le ${fdh(s.created_at)}${s.valide_par?`, validée par ${e(who(s.valide_par))} le ${fdh(s.valide_a)}`:""}.<br>Pointages saisis par : ${Object.keys(c).map(k=>e(who(k))+" ("+c[k]+")").join(", ")||"aucun"}${au?`, ${au} absent(s) enregistré(s) automatiquement`:""}.</p>`};
+const trM=(s,n)=>{const x=(S.pp[s.id]||{})[n];return x?(x.auto?"Automatique":e(who(x.pointe_par))+" à "+hm(x.pointe_a)):"—"};
+const Z=()=>TK.d?TK.d.t:[];
+const usersCard=()=>`<section class="card"><div class="hd2"><h2>Utilisateurs</h2><a class="lk" href="#us">Voir</a></div>${PPL.filter(x=>x.role=="user"&&!x.label.endsWith("(supprimé)")).length?Object.entries(SEC).map(([k,l])=>`<div class="row"><span>${l}</span><b>${PPL.filter(x=>x.section==k&&!x.label.endsWith("(supprimé)")).length}</b></div>`).join(""):`<p class="mute">Aucun utilisateur pour l’instant.</p>`}</section>`;
+const stat=()=>`<span class="tag cR">Données statiques</span>`;
+function home(v){
+ const D=done(),last=D[D.length-1],o=Z().filter(x=>x.statut=="ouverte").sort((a,b)=>a.delai<b.delai?-1:1),w=Z().filter(x=>x.statut=="en_attente").length;
+ v.innerHTML=`<div class="script">Bonjour</div><p class="mute" style="margin-bottom:14px">${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</p>
+ <div class="home3"><section class="card"><div class="hd2"><h2>Présence</h2><a class="lk" href="#dp">Détail</a></div>
+ ${last?`<p class="mute">${e(fd(last.date))}, ${e(last.lieu)}</p><div style="text-align:center">${ring(cnt(last))}</div><div class="chips"><div class="cP"><b>${cnt(last).P}</b>Présents</div><div class="cR"><b>${cnt(last).R}</b>Retards</div><div class="cA"><b>${cnt(last).A}</b>Absents</div></div><h3>Évolution</h3>${spark(D)}`:`<p class="mute">Aucune présence enregistrée pour l’instant. Les chiffres apparaîtront après le premier pointage validé.</p>`}</section>
+ ${LEVEL=="admin"?usersCard():`<section class="card"><div class="hd2"><h2>Finances</h2>${stat()}</div><div class="mute">Solde en caisse</div><span class="big">4 280 €</span><h3>Novembre</h3><div class="row"><span>Recettes</span><b style="color:var(--p)">+1 850 €</b></div><div class="row"><span>Dépenses</span><b style="color:var(--a)">−920 €</b></div><h3>Cotisations : 14 payées sur 20</h3><div class="bar"><i style="width:70%"></i></div><p class="mute">6 en attente, 360 € à encaisser</p></section>`}
+ <div class="col"><section class="card"><div class="hd2"><h2>Prochain événement</h2>${stat()}</div><div class="evd"><div class="dt"><b>13</b>déc.</div><div><b>Sortie annuelle</b><div class="mute">Dimanche, départ 8 h, Gymnase</div></div></div></section>
+ <section class="card"><div class="hd2"><h2>Tâches en attente</h2><a class="lk" href="#tk">Voir tout</a></div>
+ ${TK.err?`<p class="mute">Tâches indisponibles : exécutez 06_taches.sql dans Supabase.</p>`:`${w?`<p style="margin:0 0 6px"><a class="lk" href="#tk">${w} tâche${w>1?"s":""} à valider</a></p>`:""}${o.slice(0,4).map(t=>`<div class="tl"><div><b>${e(t.nom)}</b><div class="mute">Délai : ${fdd(t.delai)}${isLate(t)?` <span class="late">en retard</span>`:""}</div></div><b>${t.progression}%</b></div>`).join("")||`<p class="mute">Aucune tâche en cours.</p>`}`}</section></div></div>`}
+function fin(v){
+ v.innerHTML=`<div class="hd2"><h1>Finances</h1>${stat()}</div><p class="mute">Aperçu de démonstration : aucune donnée financière n’est encore enregistrée.</p>
+ <div class="kpis"><div class="card"><b>4 280 €</b><span class="mute">Solde en caisse</span></div><div class="card"><b>+1 850 €</b><span class="mute">Recettes de novembre</span></div><div class="card"><b>−920 €</b><span class="mute">Dépenses de novembre</span></div><div class="card"><b>14 / 20</b><span class="mute">Cotisations payées</span></div></div>
+ <div class="card"><h2>Cotisations</h2><div class="bar"><i style="width:70%"></i></div><p class="mute">6 en attente, 360 € à encaisser</p></div>
+ <div class="card"><h2>Derniers mouvements</h2>${[["28 nov","Cotisation N° 7",60],["27 nov","Location de la salle",-150],["25 nov","Cotisation N° 12",60],["22 nov","Achat de matériel",-85]].map(r=>`<div class="row"><span>${r[1]}<br><span class="mute">${r[0]}</span></span><b style="color:var(--${r[2]>0?"p":"a"})">${r[2]>0?"+":"−"}${Math.abs(r[2])} €</b></div>`).join("")}</div>`}
+function dt(v){
+ if(TK.err){v.innerHTML=`<h1>Dashboard des tâches</h1>`+tkErr();return}
+ const T=TK.d.t,o=T.filter(x=>x.statut=="ouverte"),f=T.filter(x=>x.statut=="faite"),w=T.filter(x=>x.statut=="en_attente"),lt=o.filter(isLate),tot=o.length+f.length,pc=tot?Math.round(f.length/tot*100):0,moy=o.length?Math.round(o.reduce((a,x)=>a+x.progression,0)/o.length):0;
+ const ppl={};f.forEach(x=>{(ppl[x.fait_par]=ppl[x.fait_par]||{f:0,c:0}).f++});T.forEach(x=>{if(x.cree_par)(ppl[x.cree_par]=ppl[x.cree_par]||{f:0,c:0}).c++});
+ v.innerHTML=`<h1>Dashboard des tâches</h1>
+ <div class="kpis"><div class="card"><b>${pc}%</b><span class="mute">Avancement global (${f.length} faites sur ${tot})</span></div><div class="card"><b>${o.length}</b><span class="mute">En cours (progression moyenne ${moy}%)</span></div><div class="card"><b style="color:${lt.length?"var(--a)":"inherit"}">${lt.length}</b><span class="mute">En retard</span></div><div class="card"><b>${w.length}</b><span class="mute">À valider</span></div></div>
+ <div class="two2"><div class="card"><h2>Non terminées (${o.length})</h2>${o.length?`<div class="sc"><table><thead><tr><th>Tâche</th><th>Délai</th><th>Progression</th><th>Attribuée à</th><th>Créée par</th></tr></thead><tbody>${o.map(t=>`<tr><td><b>${e(t.nom)}</b>${t.detail?`<br><span class="mute">${e(t.detail.slice(0,70))}</span>`:""}</td><td>${fdd(t.delai)}${isLate(t)?` <span class="late">retard</span>`:""}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${t.progression}%"></i></div>${t.progression}%</div></td><td>${e(aLabel(t))}</td><td>${e(who(t.cree_par))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">Aucune tâche en cours.</p>`}</div>
+ <div class="card"><h2>Progression des tâches en cours</h2>${o.map(t=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between"><b>${e(t.nom)}</b><span>${t.progression}%</span></div><div class="bar"><i style="width:${t.progression}%"></i></div></div>`).join("")||`<p class="mute">Rien en cours.</p>`}</div></div>
+ <div class="card"><h2>Terminées (${f.length})</h2>${f.length?`<div class="sc"><table><thead><tr><th>Tâche</th><th>Faite par</th><th>Le</th><th>Délai</th><th>Commentaire de clôture</th></tr></thead><tbody>${f.map(t=>`<tr><td><b>${e(t.nom)}</b></td><td>${e(who(t.fait_par))}</td><td>${fdh(t.fait_a)}</td><td>${t.fait_a&&t.fait_a.slice(0,10)>t.delai?`<span class="late">après le ${fdd(t.delai)}</span>`:"Respecté"}</td><td style="white-space:normal;min-width:220px">${e((TK.d.c.filter(c=>c.cloture&&c.tache_id==t.id).pop()||{}).texte||"—")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">Aucune tâche terminée pour l’instant.</p>`}</div>
+ <div class="card"><h2>Qui a fait quoi</h2>${Object.keys(ppl).map(k=>`<div class="row"><span>${av(1,who(k))} ${e(who(k))}</span><span class="mute">${ppl[k].f} tâche(s) faite(s), ${ppl[k].c} créée(s)</span></div>`).join("")||`<p class="mute">Aucune activité pour l’instant.</p>`}</div>`}
 
 start();
 </script></body></html>
