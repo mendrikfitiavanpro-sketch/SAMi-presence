@@ -90,6 +90,7 @@ a.tab{text-decoration:none;justify-content:center}
 .herolive{border-left:6px solid var(--p)}.cl{border-left-color:var(--p);background:var(--pbg);border-radius:0 10px 10px 0}
 .tkc{padding:0}.trow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:14px 16px;border-radius:18px;min-height:64px}.tn{flex:1;min-width:0;display:flex;flex-direction:column}.tn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mp{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;min-width:96px}.mp .bar{width:54px;min-width:54px}.chv2{display:flex;transition:transform .2s;color:var(--mute)}.trow[aria-expanded=true] .chv2{transform:rotate(180deg)}.tkc .det{border-top:1px solid var(--line);margin:0 16px;padding:12px 0 16px}
 @media(max-width:560px){.mp{display:none}}
+.cm.rf{border-left-color:var(--a);background:var(--abg);border-radius:0 10px 10px 0}
 </style></head><body><div class="app"><aside class="side" id="sd"><div class="brand"><img src="logo.png" alt="" class="logo"><div><b>SAMi</b><span>Supervision</span></div></div><nav id="nav" aria-label="Navigation principale"></nav><div class="sfoot" id="sf"></div></aside><div><header class="topbar mob"><button class="icon" onclick="drawer()" aria-label="Ouvrir le menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b id="pt"></b></header><main class="page" id="v"></main></div></div><div class="scrim" onclick="drawer(false)"></div><div id="md"></div><div id="ts"></div>
 <script>
 const LEVEL="admin";
@@ -119,6 +120,7 @@ const ic=(n,s)=>`<svg width="${s||20}" height="${s||20}" viewBox="0 0 24 24" fil
 const av=(n,t)=>`<span class="av" style="--h:${(n*47)%360}">${e(String(t||"?").trim().charAt(0).toUpperCase())}</span>`;
 let NM={},PPL=[];
 const SEC={administrative:"Administrative",spirituelle:"Spirituelle",logistique:"Logistique",musicale:"Musicale"};
+const CAT={fianarankira:"Fianarankira",fivoriana:"Fivoriana"};
 const ROLE={user:"Utilisateur",admin:"Admin",superadmin:"SuperAdmin"};
 const ACC={administrative:["finances","presence","taches"],spirituelle:["presence","taches"],logistique:["taches"],musicale:["taches"]};
 const PAGE_OF={user:"utilisateur.html",admin:"admin.html",superadmin:"superadmin.html"};
@@ -137,8 +139,8 @@ const today=()=>new Date().toISOString().slice(0,10);
 const fdd=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR"):"—";
 const fdh=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
 const isLate=t=>t.statut=="ouverte"&&t.delai<today();
-const aLabel=t=>t.attrib_type=="toutes"?"Toutes les sections":t.attrib_type=="section"?"Section "+(SEC[t.attrib_section]||"?"):t.attrib_type=="personne"?who(t.attrib_user):"À attribuer";
-const mineT=t=>t.attrib_type=="toutes"||(t.attrib_type=="section"&&!!ME.section&&t.attrib_section==ME.section)||(t.attrib_type=="personne"&&t.attrib_user==AU.uid);
+const aLabel=t=>t.attrib_type=="libre"?"Libre":t.attrib_type=="section"?"Section "+(SEC[t.attrib_section]||"?"):t.attrib_type=="personne"?who(t.attrib_user):"À attribuer";
+const mineT=t=>t.attrib_type=="libre"||(t.attrib_type=="section"&&!!ME.section&&t.attrib_section==ME.section)||(t.attrib_type=="personne"&&t.attrib_user==AU.uid);
 async function loadNames(){try{const a=await api("POST","rpc/annuaire",{}),n={};a.forEach(x=>n[x.user_id]=x.label);NM=n;PPL=a}catch(x){if(x.message=="auth")throw x}}
 async function tkLoad(){try{const r=await Promise.all([all("taches?select=*&order=delai.asc,cree_a.desc"),all("commentaires?select=*&order=cree_a.asc"),loadNames()]);TK.d={t:r[0],c:r[1]};TK.err=null}catch(x){if(x.message=="auth")throw x;TK.err=x.message}}
 const tkErr=()=>`<div class="card"><b>Impossible de charger les tâches.</b><p class="mute">${e(TK.err)}</p><p class="mute">Si le message évoque une table ou une fonction introuvable, exécutez le script 08_roles_sections.sql dans Supabase.</p></div>`;
@@ -150,7 +152,7 @@ function drawT(){
  if(TK.err){v.innerHTML=`<h1>Tâches</h1>`+tkErr();return}
  const T=TK.d.t,G={open:T.filter(x=>x.statut=="ouverte"),mine:T.filter(x=>x.statut=="ouverte"&&mineT(x)),att:T.filter(x=>x.statut=="en_attente"),done:T.filter(x=>x.statut=="faite"),ref:T.filter(x=>x.statut=="refusee")};
  if(!TK.f)TK.f=sp&&G.att.length?"att":"open";
- const F=[["open","En cours"],["mine","Attribuées à moi"],["att",sp?"À valider":"En attente de validation"],["done","Faites"],["ref","Refusées"]];
+ const F=sp?[["open","En cours"],["mine","Attribuées à moi"],["att","À valider"],["done","Faites"],["ref","Refusées"]]:[["open","En cours"],["att","Mes propositions en attente"],["done","Faites"],["ref","Refusées"]];
  v.innerHTML=`<div class="hd2"><h1>Tâches</h1><button class="main" onclick="formT()">Nouvelle tâche</button></div>
  ${sp?"":`<p class="mute">Les tâches que vous créez sont envoyées à un Admin pour validation et attribution.</p>`}
  <label class="lb" for="tf">Afficher</label><select id="tf" class="full" onchange="TK.f=this.value;drawT()">${F.map(([k,l])=>`<option value="${k}" ${TK.f==k?"selected":""}>${l} (${G[k].length})</option>`).join("")}</select><div style="height:12px"></div>
@@ -159,36 +161,41 @@ function tRow(t){
  const ex=!!TK.x[t.id],pr=t.statut=="faite"?100:t.progression,B={en_attente:["À valider","bR"],ouverte:["En cours","tb"],faite:["Faite","bP"],refusee:["Refusée","bA"]}[t.statut];
  return `<div class="card tk tkc"><button class="trow" aria-expanded="${ex}" onclick="TK.x['${t.id}']=${!ex};drawT()"><span class="tn"><b class="${t.statut=="faite"?"dn":""}">${e(t.nom)}</b><span class="mute">${fdd(t.delai)}${isLate(t)?` <span class="late">en retard</span>`:""}, ${e(aLabel(t))}</span></span>${t.statut=="ouverte"||t.statut=="faite"?`<span class="mp"><span class="bar"><i style="width:${pr}%"></i></span>${pr}%</span>`:""}<span class="tag ${B[1]}">${B[0]}</span><span class="chv2">${ic("chev",18)}</span></button>${ex?tDet(t):""}</div>`}
 function tDet(t){
- const sp=SUP(),m=mineT(t),C=TK.d.c.filter(c=>c.tache_id==t.id),cl=C.filter(c=>c.cloture).pop(),pr=t.statut=="faite"?100:t.progression,opts=[...new Set([0,25,50,75,t.progression])].sort((a,b)=>a-b);
+ const sp=SUP(),m=mineT(t),C=TK.d.c.filter(c=>c.tache_id==t.id),cl=C.filter(c=>c.cloture).pop(),rf=C.filter(c=>c.refus).pop(),pr=t.statut=="faite"?100:t.progression,opts=[...new Set([0,25,50,75,t.progression])].sort((a,b)=>a-b);
  const tr=[(t.valide_par&&t.valide_par==t.cree_par)?`Créée par ${e(who(t.cree_par))} le ${fdh(t.cree_a)}`:`Proposée par ${e(who(t.cree_par))} le ${fdh(t.cree_a)}`];
  if(t.valide_par&&t.valide_par!=t.cree_par)tr.push(`${t.statut=="refusee"?"Refusée":"Validée"} par ${e(who(t.valide_par))} le ${fdh(t.valide_a)}`);
  if(t.statut=="faite")tr.push(`Faite par ${e(who(t.fait_par))} le ${fdh(t.fait_a)}`);
  if(t.maj_par&&t.statut=="ouverte")tr.push(`Progression mise à jour par ${e(who(t.maj_par))} le ${fdh(t.maj_a)}`);
- const ab=(t.statut=="ouverte"&&m?`<button class="main" onclick="formF('${t.id}')">Finir</button>`:"")+(sp&&t.statut=="faite"?`<button onclick="tkDo('rouvrir_tache',{p_id:'${t.id}'},'Tâche rouverte.')">Rouvrir</button>`:"")+(sp?(t.statut=="en_attente"?`<button class="main" onclick="formV('${t.id}')">Valider et attribuer</button><button onclick="tkDo('valider_tache',{p_id:'${t.id}',p_ok:false},'Tâche refusée.')">Refuser</button>`:"")+(t.statut=="ouverte"||t.statut=="faite"?`<button onclick="formT('${t.id}')">Modifier</button>`:"")+`<button onclick="askDelT('${t.id}')" style="color:var(--a)">Supprimer</button>`:"");
+ const ab=(t.statut=="ouverte"&&m?`<button class="main" onclick="formF('${t.id}')">Finir</button>`:"")+(sp&&t.statut=="faite"?`<button onclick="tkDo('rouvrir_tache',{p_id:'${t.id}'},'Tâche rouverte.')">Rouvrir</button>`:"")+(sp?(t.statut=="en_attente"?`<button class="main" onclick="formV('${t.id}')">Valider et attribuer</button><button onclick="formRef('${t.id}')">Refuser</button>`:"")+(t.statut=="ouverte"||t.statut=="faite"?`<button onclick="formT('${t.id}')">Modifier</button>`:"")+`<button onclick="askDelT('${t.id}')" style="color:var(--a)">Supprimer</button>`:"");
  return `<div class="det">${t.detail?`<p>${e(t.detail)}</p>`:`<p class="mute">Aucun détail.</p>`}
  <div class="trace"><b>Attribution :</b> ${e(aLabel(t))}${t.statut=="ouverte"&&!m?" (vous ne pouvez pas finir cette tâche)":""}</div>
  ${t.statut=="ouverte"?`<div class="prog"><div class="bar" style="flex:1"><i style="width:${pr}%"></i></div><b>${pr}%</b>${m||sp?`<select aria-label="Progression" onchange="tkDo('maj_progression',{p_id:'${t.id}',p_p:+this.value})">${opts.map(o=>`<option ${o==t.progression?"selected":""} value="${o}">${o}%</option>`).join("")}</select>`:""}</div>`:""}
  <div class="trace">${tr.join("<br>")}</div>
  ${ab?`<div class="tools" style="margin-top:10px">${ab}</div>`:""}
+ ${rf?`<div class="cm rf"><b>Motif du refus, par ${e(who(rf.auteur))}</b> <span class="trace">${fdh(rf.cree_a)}</span><br>${e(rf.texte)}</div>`:""}
  ${cl?`<div class="cm cl"><b>Clôture par ${e(who(cl.auteur))}</b> <span class="trace">${fdh(cl.cree_a)}</span><br>${e(cl.texte)}</div>`:""}
- <details ${TK.open[t.id]?"open":""} ontoggle="TK.open['${t.id}']=this.open"><summary>Commentaires (${C.length})</summary>${C.filter(c=>c!==cl).map(c=>`<div class="cm"><b>${e(who(c.auteur))}</b> <span class="trace">${fdh(c.cree_a)}</span><br>${e(c.texte)}</div>`).join("")}<div class="tools" style="margin-top:10px"><input id="cm_${t.id}" placeholder="Ajouter un commentaire" aria-label="Commentaire" onkeydown="if(event.key=='Enter')tkCom('${t.id}')"><button onclick="tkCom('${t.id}')">Envoyer</button></div></details></div>`}
+ <details ${TK.open[t.id]?"open":""} ontoggle="TK.open['${t.id}']=this.open"><summary>Commentaires (${C.length})</summary>${C.filter(c=>c!==cl&&c!==rf).map(c=>`<div class="cm"><b>${e(who(c.auteur))}</b> <span class="trace">${fdh(c.cree_a)}</span><br>${e(c.texte)}</div>`).join("")}<div class="tools" style="margin-top:10px"><input id="cm_${t.id}" placeholder="Ajouter un commentaire" aria-label="Commentaire" onkeydown="if(event.key=='Enter')tkCom('${t.id}')"><button onclick="tkCom('${t.id}')">Envoyer</button></div></details></div>`}
 async function tkDo(fn,args,msg){try{await api("POST","rpc/"+fn,args);await tkLoad();if(msg)toast(msg)}catch(x){if(x.message=="auth")return loginView("Session expirée, reconnectez-vous.");toast("Échec : "+x.message);await tkLoad().catch(()=>{})}
  if(TK.v&&TK.draw&&TK.v.isConnected)TK.draw()}
 function tkCom(id){const t=$("#cm_"+id).value.trim();if(!t)return;TK.open[id]=true;tkDo("commenter_tache",{p_id:id,p_texte:t},"Commentaire ajouté.")}
-const attrForm=t=>`<label class="lb" for="a_t">Attribution</label><select id="a_t" class="full" onchange="$('#a_s_w').hidden=this.value!='section';$('#a_u_w').hidden=this.value!='personne'"><option value="toutes" ${t.attrib_type!="section"&&t.attrib_type!="personne"?"selected":""}>Toutes les sections</option><option value="section" ${t.attrib_type=="section"?"selected":""}>Une section</option><option value="personne" ${t.attrib_type=="personne"?"selected":""}>Une personne</option></select>
+const attrForm=t=>`<label class="lb" for="a_t">Attribution</label><select id="a_t" class="full" onchange="$('#a_s_w').hidden=this.value!='section';$('#a_u_w').hidden=this.value!='personne'"><option value="libre" ${t.attrib_type!="section"&&t.attrib_type!="personne"?"selected":""}>Libre</option><option value="section" ${t.attrib_type=="section"?"selected":""}>Section</option><option value="personne" ${t.attrib_type=="personne"?"selected":""}>Personne</option></select>
  <div id="a_s_w" ${t.attrib_type=="section"?"":"hidden"}><label class="lb" for="a_s">Section</label><select id="a_s" class="full">${Object.entries(SEC).map(([k,l])=>`<option value="${k}" ${t.attrib_section==k?"selected":""}>${l}</option>`).join("")}</select></div>
- <div id="a_u_w" ${t.attrib_type=="personne"?"":"hidden"}><label class="lb" for="a_u">Personne</label><select id="a_u" class="full">${PPL.filter(x=>!x.label.endsWith("(supprimé)")).map(x=>`<option value="${x.user_id}" ${t.attrib_user==x.user_id?"selected":""}>${e(x.label)} (${ROLE[x.role]}${x.section?", "+SEC[x.section]:""})</option>`).join("")}</select></div>`;
+ <div id="a_u_w" ${t.attrib_type=="personne"?"":"hidden"}><label class="lb" for="a_lv">Niveau</label><select id="a_lv" class="full" onchange="fillP()"><option value="">Tous</option><option value="superadmin">SuperAdmin</option><option value="admin">Admin</option><option value="user">Utilisateur</option></select><label class="lb" for="a_u">Personne</label><select id="a_u" class="full"></select></div>`;
+const fillP=sel=>{const a=$("#a_u");if(!a)return;const lv=$("#a_lv").value;a.innerHTML=PPL.filter(x=>!x.label.endsWith("(supprimé)")&&(!lv||x.role==lv)).map(x=>`<option value="${x.user_id}" ${x.user_id==sel?"selected":""}>${e(x.label)}${x.section?" ("+SEC[x.section]+")":""}</option>`).join("")||`<option value="">Aucune personne</option>`};
 const readAttr=()=>{const t=$("#a_t").value;return{p_attrib_type:t,p_attrib_section:t=="section"?$("#a_s").value:null,p_attrib_user:t=="personne"?$("#a_u").value:null}};
 function formF(id){const t=TK.d.t.find(x=>x.id==id);
  $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Finir la tâche"><h2>Finir cette tâche ?</h2><p><b>${e(t.nom)}</b></p><p class="mute">La tâche sera marquée comme faite à votre nom. Un commentaire de clôture est obligatoire.</p><label class="lb" for="f_c">Commentaire de clôture</label><textarea id="f_c" placeholder="Ce qui a été fait, résultat, remarques…"></textarea><div class="err" id="f_e" role="alert"></div><div class="tools" style="margin-top:10px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="doFin('${id}')">Confirmer et finir</button></div></div></div>`}
 function doFin(id){const c=$("#f_c").value.trim();if(c.length<3){$("#f_e").textContent="Le commentaire de clôture est obligatoire.";return}TK.open[id]=true;$("#md").innerHTML="";tkDo("finir_tache",{p_id:id,p_commentaire:c},"Tâche terminée.")}
+function formRef(id){const t=TK.d.t.find(x=>x.id==id);
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Refuser la tâche"><h2>Refuser cette tâche ?</h2><p><b>${e(t.nom)}</b>, proposée par ${e(who(t.cree_par))}.</p><label class="lb" for="r_m">Motif de refus</label><textarea id="r_m" placeholder="Expliquez pourquoi la tâche est refusée"></textarea><div class="err" id="r_e" role="alert"></div><div class="tools" style="margin-top:10px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="doRef('${id}')">Confirmer le refus</button></div></div></div>`}
+function doRef(id){const m=$("#r_m").value.trim();if(m.length<3){$("#r_e").textContent="Le motif de refus est obligatoire.";return}$("#md").innerHTML="";tkDo("valider_tache",{p_id:id,p_ok:false,p_motif:m},"Tâche refusée.")}
 function formV(id){const t=TK.d.t.find(x=>x.id==id);
- $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Valider la tâche"><h2>Valider la tâche</h2><p><b>${e(t.nom)}</b>, proposée par ${e(who(t.cree_par))}.</p><p class="mute">Choisissez à qui elle est attribuée : seules ces personnes pourront la finir.</p>${attrForm({})}<div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="doVal('${id}')">Valider et attribuer</button></div></div></div>`}
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Valider la tâche"><h2>Valider la tâche</h2><p><b>${e(t.nom)}</b>, proposée par ${e(who(t.cree_par))}.</p><p class="mute">Choisissez à qui elle est attribuée : seules ces personnes pourront la finir.</p>${attrForm({})}<div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="doVal('${id}')">Valider et attribuer</button></div></div></div>`;fillP()}
 function doVal(id){const a=readAttr();$("#md").innerHTML="";tkDo("valider_tache",Object.assign({p_id:id,p_ok:true},a),"Tâche validée et attribuée.")}
 function formT(id){const t=id?TK.d.t.find(x=>x.id==id):{nom:"",detail:"",delai:new Date(Date.now()+7*864e5).toISOString().slice(0,10)},sp=SUP();
  $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Tâche"><h2>${id?"Modifier la tâche":"Nouvelle tâche"}</h2>${!sp?`<p class="mute">Votre tâche sera envoyée à un Admin pour validation et attribution.</p>`:""}
  <label class="lb" for="t_n">Nom</label><input id="t_n" class="full" value="${e(t.nom)}"><label class="lb" for="t_d">Détail</label><textarea id="t_d">${e(t.detail)}</textarea><label class="lb" for="t_l">Délai de finalisation</label><input id="t_l" type="date" class="full" value="${e(t.delai)}">${sp?attrForm(t):""}
- <div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveT(${id?`'${id}'`:"null"})">${id?"Enregistrer":sp?"Créer la tâche":"Envoyer pour validation"}</button></div></div></div>`}
+ <div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveT(${id?`'${id}'`:"null"})">${id?"Enregistrer":sp?"Créer la tâche":"Envoyer pour validation"}</button></div></div></div>`;fillP(t.attrib_user)}
 async function saveT(id){const n=$("#t_n").value.trim(),d=$("#t_d").value.trim(),l=$("#t_l").value;
  if(!n||!l)return toast("Le nom et le délai sont obligatoires.");
  const base={p_nom:n,p_detail:d,p_delai:l},a=SUP()?readAttr():{};
@@ -204,17 +211,26 @@ function accountView(v,role){
  v.innerHTML=`<h1>Mon compte</h1><div class="card mute">Chargement…</div>`;
  (async()=>{let u={},p={};
   try{const r=await fetch(SB+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+await tok()}});u=await r.json();p=(await api("GET","profiles?select=nom,role&user_id=eq."+AU.uid))[0]||{}}catch(x){if(x.message=="auth")return loginView("Session expirée, reconnectez-vous.")}
-  const f=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—",rl=ROLE[ME.role]||"—";
+  const f=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—",rl=ROLE[ME.role]||"—",nm=ME.role!="user";
   v.innerHTML=`<h1>Mon compte</h1><div class="card"><div class="who">${av(1,p.nom||AU.email)}<div><b>${e(p.nom||"Sans nom")}</b><div class="mute">${rl}</div></div></div>
   <dl class="fl" style="margin-top:14px"><dt>Nom</dt><dd>${e(p.nom||"—")}</dd><dt>E-mail</dt><dd>${e(AU.email)}</dd><dt>Rôle</dt><dd>${rl}</dd>${ME.section?`<dt>Section</dt><dd>${SEC[ME.section]}</dd>`:""}<dt>Compte créé le</dt><dd>${f(u.created_at)}</dd><dt>Dernière connexion</dt><dd>${f(u.last_sign_in_at)}</dd></dl>
   ${ACE?"":`<div class="tools" style="margin-top:12px"><button class="main" id="ed">Modifier mes informations</button></div>`}</div>
-  ${ACE?`<div class="card"><h2>Mon nom</h2><label class="lb" for="nm">Nom affiché</label><input id="nm" class="full" value="${e(p.nom||"")}"><br><br><button class="main" id="sn">Enregistrer le nom</button></div>
+  ${ACE?`${nm?`<div class="card"><h2>Mon nom</h2><label class="lb" for="nm">Nom affiché</label><input id="nm" class="full" value="${e(p.nom||"")}"><br><br><button class="main" id="sn">Enregistrer le nom</button></div>`:""}
+  <div class="card"><h2>Adresse e-mail</h2><label class="lb" for="em2">Nouvelle adresse e-mail</label><input id="em2" type="email" autocomplete="off" class="full" value="${e(AU.email)}"><label class="lb" for="ep">Mot de passe actuel (pour confirmer)</label><input id="ep" type="password" autocomplete="current-password" class="full"><div class="err" id="ee" role="alert"></div><button class="main" id="se">Enregistrer l’adresse</button></div>
   <div class="card"><h2>Changer le mot de passe</h2><label class="lb" for="p0">Mot de passe actuel</label><input id="p0" type="password" autocomplete="current-password" class="full"><label class="lb" for="p1">Nouveau mot de passe (8 caractères minimum)</label><input id="p1" type="password" autocomplete="new-password" class="full"><label class="lb" for="p2">Confirmer le nouveau mot de passe</label><input id="p2" type="password" autocomplete="new-password" class="full"><div class="err" id="pe" role="alert"></div><button class="main" id="ps">Enregistrer le mot de passe</button></div>
   <button id="fin">Terminer les modifications</button>`:""}
   <div class="card"><h2>Session</h2><p class="mute">Vous serez déconnecté de cet appareil.</p><button onclick="logout()">${ic("out",18)} Se déconnecter</button></div>`;
   if(!ACE){$("#ed").onclick=()=>{ACE=true;accountView(v,role)};return}
   $("#fin").onclick=()=>{ACE=false;accountView(v,role)};
-  $("#sn").onclick=async()=>{try{await api("POST","rpc/modifier_mon_nom",{p_nom:$("#nm").value.trim()});toast("Nom enregistré.");accountView(v,role)}catch(x){toast("Échec : "+x.message)}};
+  if(nm)$("#sn").onclick=async()=>{try{await api("POST","rpc/modifier_mon_nom",{p_nom:$("#nm").value.trim()});toast("Nom enregistré.");accountView(v,role)}catch(x){toast("Échec : "+x.message)}};
+  $("#se").onclick=async()=>{const em=$("#em2").value.trim().toLowerCase(),pw=$("#ep").value,er=$("#ee");er.textContent="";
+   if(!/^\S+@\S+\.\S+$/.test(em))return er.textContent="Adresse e-mail invalide.";
+   if(em==AU.email.toLowerCase())return er.textContent="C’est déjà votre adresse actuelle.";
+   if(!pw)return er.textContent="Saisissez votre mot de passe pour confirmer.";
+   $("#se").disabled=true;
+   try{await auth({email:AU.email,password:pw},"password");await api("POST","rpc/modifier_mon_email",{p_email:em});await auth({refresh_token:AU.refresh_token},"refresh_token");toast("Adresse e-mail modifiée.");ACE=false;return accountView(v,role)}
+   catch(x){er.textContent=x.message=="Invalid login credentials"?"Le mot de passe est incorrect.":x.message}
+   $("#se").disabled=false};
   $("#ps").onclick=async()=>{const a=$("#p0").value,b=$("#p1").value,c=$("#p2").value,er=$("#pe");er.textContent="";
    if(!a)return er.textContent="Saisissez votre mot de passe actuel.";
    if(b.length<8)return er.textContent="Le nouveau mot de passe doit contenir au moins 8 caractères.";
@@ -230,15 +246,19 @@ function accountView(v,role){
 let ACE=false;
 
 
-const S={tab:"home",members:[],seances:[],pts:{},q:"",sort:"pct",sel:null,q3:"",log:[]};
-const F=[["nom_complet","Nom complet"],["appellation","Appellation (prénom d’usage)"],["classe","Classe"],["date_naissance","Date de naissance","date"],["annee_adhesion","Année d’adhésion","number"],["adresse","Adresse"],["nom_pere","Père"],["contact_pere","Téléphone du père"],["nom_mere","Mère"],["contact_mere","Téléphone de la mère"],["tuteur","Tuteur(trice)"],["contact_tuteur","Téléphone du tuteur"],["section","Section d’appartenance","sec"]];
+
+const S={tab:"home",acct:[],cf:"",xc:"fianarankira",members:[],seances:[],pts:{},q:"",sort:"pct",sel:null,q3:"",log:[]};
+const F=[["nom_complet","Nom complet"],["appellation","Appellation (prénom d’usage)"],["classe","Classe"],["date_naissance","Date de naissance","date"],["annee_adhesion","Année d’adhésion","number"],["adresse","Adresse"],["nom_pere","Père"],["contact_pere","Téléphone du père"],["nom_mere","Mère"],["contact_mere","Téléphone de la mère"],["tuteur","Tuteur(trice)"],["contact_tuteur","Téléphone du tuteur"]];
 const ap=m=>m.appellation||m.nom_complet||"Sans nom";
 const mem=n=>S.members.find(m=>m.numero==n)||{numero:n,appellation:"?",nom_complet:"?"};
 const done=()=>S.seances.filter(s=>s.statut=="done").sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.created_at||"")<(b.created_at||"")?-1:1);
 const stt=(s,n)=>(S.pts[s.id]||{})[n]||"A";
-const cnt=s=>{let P=0,R=0;S.members.forEach(m=>{const v=stt(s,m.numero);v=="P"?P++:v=="R"&&R++});return{P,R,A:S.members.length-P-R}};
-const pct=s=>S.members.length?Math.round((cnt(s).P+cnt(s).R)/S.members.length*100):0;
-const mst=m=>{let P=0,R=0,A=0;const D=done();D.forEach(s=>{const v=stt(s,m.numero);v=="P"?P++:v=="R"?R++:A++});return{P,R,A,pct:D.length?Math.round((P+R)/D.length*100):0}};
+const pop=s=>(s&&s.categorie=="fivoriana")?S.acct:S.members;
+const doneF=()=>done().filter(s=>s.categorie!="fivoriana");
+const nameIn=(s,n)=>pop(s).find(m=>m.numero==n)||{numero:n,appellation:"?",nom_complet:"?"};
+const cnt=s=>{let P=0,R=0;const L=pop(s);L.forEach(m=>{const v=stt(s,m.numero);v=="P"?P++:v=="R"&&R++});return{P,R,A:L.length-P-R}};
+const pct=s=>pop(s).length?Math.round((cnt(s).P+cnt(s).R)/pop(s).length*100):0;
+const mst=m=>{let P=0,R=0,A=0;const D=doneF();D.forEach(s=>{const v=stt(s,m.numero);v=="P"?P++:v=="R"?R++:A++});return{P,R,A,pct:D.length?Math.round((P+R)/D.length*100):0}};
 async function start(){
  if(!AU)return loginView();
  try{
@@ -247,11 +267,11 @@ async function start(){
  }catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):($("#v").innerHTML=`<div class="card"><b>Erreur de chargement.</b><p class="mute">${e(x.message)}</p><button onclick="start()">Réessayer</button></div>`)}
 }
 async function loadAll(){
- const r=await Promise.all([LEVEL=="superadmin"?all("members?select=*&order=numero"):all("roster?select=numero,appellation&order=numero").then(a=>a.map(x=>Object.assign({nom_complet:"",classe:"",section:null},x))),all("seances?select=*&order=date.desc,created_at.desc"),all("pointages?select=seance_id,numero,statut,pointe_par,pointe_a,auto")]);
- S.members=r[0];S.seances=r[1];S.pts={};S.pp={};r[2].forEach(x=>{(S.pts[x.seance_id]=S.pts[x.seance_id]||{})[x.numero]=x.statut;(S.pp[x.seance_id]=S.pp[x.seance_id]||{})[x.numero]=x});
+ const r=await Promise.all([LEVEL=="superadmin"?all("members?select=*&order=numero"):all("roster?select=numero,appellation&order=numero").then(a=>a.map(x=>Object.assign({nom_complet:"",classe:"",section:null},x))),all("seances?select=*&order=date.desc,created_at.desc"),all("pointages?select=seance_id,numero,statut,pointe_par,pointe_a,auto"),all("roster_fivoriana?select=numero,appellation&order=numero").catch(()=>[])]);
+ S.members=r[0];S.acct=r[3].map(x=>Object.assign({nom_complet:"",classe:""},x));S.seances=r[1];S.pts={};S.pp={};r[2].forEach(x=>{(S.pts[x.seance_id]=S.pts[x.seance_id]||{})[x.numero]=x.statut;(S.pp[x.seance_id]=S.pp[x.seance_id]||{})[x.numero]=x});
 }
 async function act(f,ok){try{await f();await loadAll();$("#md").innerHTML="";render();if(ok)toast(ok)}catch(x){if(x.message=="auth")loginView("Session expirée, reconnectez-vous.");else toast("Échec : "+x.message)}}
-const NAV=LEVEL=="superadmin"?[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Finances","euro","off"],["dt","Tâches","task"]]],["don","Données","db",[["mb","Membres","users"],["se","Séances","cal"],["lg","Journal","log"]]],["fin","Finances","euro"],["tk","Tâches","task"],["ex","Export","dl"],["cpt","Compte","key",[["ga","Gestion des comptes","shield"],["acc","Mon compte","user"]]]]
+const NAV=LEVEL=="superadmin"?[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Finances","euro","off"],["dt","Tâches","task"]]],["don","Données","db",[["mb","Membres","users"],["se","Présences","cal"],["lg","Journal","log"]]],["fin","Finances","euro"],["tk","Tâches","task"],["ex","Export","dl"],["cpt","Compte","key",[["ga","Gestion des comptes","shield"],["acc","Mon compte","user"]]]]
  :[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["dt","Tâches","task"]]],["se","Présences","cal"],["us","Utilisateurs","users"],["tk","Tâches","task"],["acc","Mon compte","user"]];
 const ALLOWED=NAV.flatMap(x=>x[3]?x[3].map(c=>c[0]):[x[0]]);
 S.og={};S.sx={};S.edit=false;
@@ -272,13 +292,13 @@ function spark(D){const L=D.slice(-8);return `<svg viewBox="0 0 ${Math.max(L.len
 function ring(c){const sz=150,t=c.P+c.R+c.A||1,R=sz/2-11,L=2*Math.PI*R;let o=0;const g=(n,k)=>{const l=n/t*L,x=`<circle cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="var(--${k})" stroke-width="14" stroke-dasharray="${l} ${L-l}" stroke-dashoffset="${-o}" transform="rotate(-90 ${sz/2} ${sz/2})"/>`;o+=l;return x};
  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" role="img" aria-label="Répartition des présents, retards et absents"><circle cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>${g(c.P,"p")}${g(c.R,"r")}${g(c.A,"a")}<text x="50%" y="55%" text-anchor="middle" class="rt">${Math.round((c.P+c.R)/t*100)}%</text></svg>`}
 function dp(v){
- const D=done(),n=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
- if(!D.length){v.innerHTML=`<div class="script">Bonjour</div><p class="mute">${n}</p><div class="card"><b>Aucune présence enregistrée pour l’instant.</b><p class="mute">Les chiffres apparaîtront après le premier pointage validé d’un administrateur. Vous pouvez aussi ajouter une séance passée.</p><button class="main" onclick="go('se')">Ouvrir les séances</button></div>`;return}
+ const D=doneF(),n=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+ if(!D.length){v.innerHTML=`<div class="script">Bonjour</div><p class="mute">${n}</p><div class="card"><b>Aucune présence enregistrée pour l’instant.</b><p class="mute">Les chiffres apparaîtront après le premier pointage validé d’un administrateur. Vous pouvez aussi ajouter une présence passée.</p><button class="main" onclick="go('se')">Ouvrir les présences</button></div>`;return}
  const P=D.map(pct),avg=Math.round(P.reduce((a,x)=>a+x,0)/P.length),last=D[D.length-1],c=cnt(last),l=P[P.length-1];
  const risk=S.members.map(m=>({m,...mst(m)})).sort((x,y)=>x.pct-y.pct).slice(0,5);
  const tR=D.reduce((a,s)=>a+cnt(s).R,0),tA=D.reduce((a,s)=>a+cnt(s).A,0);
- v.innerHTML=`<section class="hero card"><div class="rg">${ring(c)}</div><div><div class="script">Bonjour</div><p class="mute">${n}</p><h2>Dernière séance : ${e(fd(last.date))}</h2><p class="mute">${e(last.lieu)}</p><div class="chips"><div class="cP"><b>${c.P}</b>Présents</div><div class="cR"><b>${c.R}</b>Retards</div><div class="cA"><b>${c.A}</b>Absents</div></div></div></section>
- <div class="kpis"><div class="card"><b>${avg}%</b><span class="mute">Présence moyenne</span></div><div class="card"><b>${l-avg>=0?"+":""}${l-avg} pt</b><span class="mute">Dernière séance vs moyenne</span></div><div class="card"><b>${tR}</b><span class="mute">Retards au total</span></div><div class="card"><b>${tA}</b><span class="mute">Absences au total</span></div></div>
+ v.innerHTML=`<section class="hero card"><div class="rg">${ring(c)}</div><div><div class="script">Bonjour</div><p class="mute">${n}</p><h2>Dernière présence : ${e(fd(last.date))}</h2><p class="mute">${e(last.lieu)}</p><div class="chips"><div class="cP"><b>${c.P}</b>Présents</div><div class="cR"><b>${c.R}</b>Retards</div><div class="cA"><b>${c.A}</b>Absents</div></div></div></section>
+ <div class="kpis"><div class="card"><b>${avg}%</b><span class="mute">Présence moyenne</span></div><div class="card"><b>${l-avg>=0?"+":""}${l-avg} pt</b><span class="mute">Dernière présence vs moyenne</span></div><div class="card"><b>${tR}</b><span class="mute">Retards au total</span></div><div class="card"><b>${tA}</b><span class="mute">Absences au total</span></div></div>
  <div class="two2"><div class="card"><h2>Évolution de la présence</h2>${spark(D)}</div><div class="card"><h2>Membres à suivre</h2>${risk.map(x=>`<button class="rk" onclick="fiche(${x.m.numero})">${av(x.m.numero,ap(x.m))}<span><b>${e(ap(x.m))}</b><br><span class="mute">N° ${x.m.numero}, ${x.A} abs., ${x.R} ret.</span></span><span class="bd ${x.pct<50?"bA":"bR"}">${x.pct}%</span></button>`).join("")}</div></div>`}
 function mb(v){
  v.innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="Numéro ou nom" value="${e(S.q)}" aria-label="Rechercher"><select id="so" aria-label="Trier"><option value="pct">Assiduité (du plus bas)</option><option value="num">Numéro</option><option value="A">Absences</option><option value="R">Retards</option></select><button class="main" onclick="formM()">Ajouter un membre</button></div><div class="mute" id="mc"></div><div class="sc" id="mt"></div></div>`;
@@ -289,12 +309,12 @@ function drawM(){
  const L=S.members.filter(m=>!q||String(m.numero)==q||m.nom_complet.toLowerCase().includes(q)||m.appellation.toLowerCase().includes(q)).map(m=>({m,...mst(m)}));
  L.sort(S.sort=="num"?(a,b)=>a.m.numero-b.m.numero:S.sort=="pct"?(a,b)=>a.pct-b.pct:(a,b)=>b[S.sort]-a[S.sort]);
  $("#mc").textContent=L.length+" membre(s)";
- $("#mt").innerHTML=`<table><thead><tr><th>N°</th><th>Appellation</th><th>Nom complet</th><th>Classe</th><th>Section</th><th>Assiduité</th><th>P</th><th>R</th><th>A</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.m.numero}</td><td>${e(ap(x.m))}</td><td>${e(x.m.nom_complet)}</td><td>${e(x.m.classe)}</td><td>${e(SEC[x.m.section]||"—")}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${x.pct}%"></i></div>${x.pct}%</div></td><td>${x.P}</td><td>${x.R}</td><td>${x.A}</td><td><button onclick="fiche(${x.m.numero})">Fiche</button> <button onclick="formM(${x.m.numero})">Modifier</button></td></tr>`).join("")||`<tr><td colspan="10" class="mute">Aucun membre ne correspond.</td></tr>`}</tbody></table>`;
+ $("#mt").innerHTML=`<table><thead><tr><th>N°</th><th>Appellation</th><th>Nom complet</th><th>Classe</th><th>Assiduité</th><th>P</th><th>R</th><th>A</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${x.m.numero}</td><td>${e(ap(x.m))}</td><td>${e(x.m.nom_complet)}</td><td>${e(x.m.classe)}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${x.pct}%"></i></div>${x.pct}%</div></td><td>${x.P}</td><td>${x.R}</td><td>${x.A}</td><td><button onclick="fiche(${x.m.numero})">Fiche</button> <button onclick="formM(${x.m.numero})">Modifier</button></td></tr>`).join("")||`<tr><td colspan="9" class="mute">Aucun membre ne correspond.</td></tr>`}</tbody></table>`;
 }
-function fiche(n){const m=mem(n),x=mst(m),D=done(),f=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR"):"";
+function fiche(n){const m=mem(n),x=mst(m),D=doneF(),f=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR"):"";
  $("#md").innerHTML=`<div class="modal" onclick="if(event.target==this)$('#md').innerHTML=''"><div class="card" role="dialog" aria-label="Fiche du membre"><h2>N° ${e(m.numero)} · ${e(m.nom_complet||ap(m))}</h2><p class="mute">Appellation : ${e(ap(m))}. Assiduité ${x.pct}% (${x.P} P, ${x.R} R, ${x.A} A).</p>
  <div class="dots" aria-label="Historique">${D.slice(-16).map(s=>`<span class="b${stt(s,n)}" title="${e(fd(s.date))}">${stt(s,n)}</span>`).join("")}</div><br>
- <dl class="fl">${[["Section",SEC[m.section]||""],["Classe",m.classe],["Naissance",f(m.date_naissance)],["Année d’adhésion",m.annee_adhesion],["Adresse",m.adresse],["Père",[m.nom_pere,m.contact_pere].filter(Boolean).join(", ")],["Mère",[m.nom_mere,m.contact_mere].filter(Boolean).join(", ")],["Tuteur",[m.tuteur,m.contact_tuteur].filter(Boolean).join(", ")]].map(([k,y])=>`<dt>${k}</dt><dd>${e(y)||"—"}</dd>`).join("")}</dl>
+ <dl class="fl">${[["Classe",m.classe],["Naissance",f(m.date_naissance)],["Année d’adhésion",m.annee_adhesion],["Adresse",m.adresse],["Père",[m.nom_pere,m.contact_pere].filter(Boolean).join(", ")],["Mère",[m.nom_mere,m.contact_mere].filter(Boolean).join(", ")],["Tuteur",[m.tuteur,m.contact_tuteur].filter(Boolean).join(", ")]].map(([k,y])=>`<dt>${k}</dt><dd>${e(y)||"—"}</dd>`).join("")}</dl>
  <div class="tools" style="margin-top:12px"><button onclick="$('#md').innerHTML=''">Fermer</button><button class="main" onclick="formM(${n})">Modifier</button></div></div></div>`}
 function formM(n){
  const m=n?mem(n):{numero:Math.max(0,...S.members.map(x=>x.numero))+1};
@@ -312,28 +332,28 @@ function askDel(n){const m=mem(n);$("#md").innerHTML=`<div class="modal"><div cl
 function delM(n){act(()=>api("DELETE","members?numero=eq."+n),"Membre supprimé.")}
 
 function se(v){
- const L=S.seances,s=L.find(x=>x.id==S.sel)||L[0];
- if(!s){v.innerHTML=`<h1>Séances</h1><div class="card"><b>Aucune séance.</b><p class="mute">Ajoutez une séance passée ou attendez le premier pointage.</p><button class="main" onclick="formS()">Ajouter une séance</button></div>`;return}
+ const CF=["","fianarankira","fivoriana"],sel=`<label class="lb" for="cf">Catégorie</label><select id="cf" class="full" style="max-width:320px" onchange="S.cf=this.value;S.sel=null;render()">${CF.map(k=>`<option value="${k}" ${S.cf==k?"selected":""}>${k?CAT[k]:"Toutes"}</option>`).join("")}</select><div style="height:12px"></div>`,L=S.seances.filter(x=>!S.cf||(x.categorie||"fianarankira")==S.cf),s=L.find(x=>x.id==S.sel)||L[0];
+ if(!s){v.innerHTML=`<h1>Présences</h1>${sel}<div class="card"><b>Aucune présence.</b><p class="mute">Ajoutez une présence passée ou attendez le premier pointage.</p><button class="main" onclick="formS()">Ajouter une présence</button></div>`;return}
  const q=S.q3.toLowerCase().trim(),n=cnt(s);
- v.innerHTML=`<div class="hd2"><h1>${LEVEL=="superadmin"?"Séances":"Présences"}</h1>${LEVEL=="superadmin"?`<button class="main" onclick="formS()">Ajouter une séance</button>`:""}</div>
- <div class="lay"><div>${L.map(x=>`<button class="sl ${x.id==s.id?"on":""}" onclick="S.sel='${x.id}';S.edit=false;render()"><b>${e(fd(x.date))}</b><br><span class="mute">${e(x.lieu)}, ${pct(x)}% présents${x.statut=="open"?" · en cours":""}</span></button>`).join("")}</div>
- <div class="card" style="margin-top:0"><h2>${e(s.lieu)}, ${e(fd(s.date))}</h2>
- ${LEVEL=="superadmin"?`<div class="tools"><button onclick="formS('${s.id}')">Modifier la séance</button><button onclick="S.edit=!S.edit;render()">${S.edit?"Terminer les corrections":"Corriger les statuts"}</button><button onclick="askDelS('${s.id}')" style="color:var(--a)">Supprimer</button></div>`:""}
+ v.innerHTML=`<div class="hd2"><h1>${LEVEL=="superadmin"?"Présences":"Présences"}</h1>${LEVEL=="superadmin"?`<button class="main" onclick="formS()">Ajouter une présence</button>`:""}</div>
+ ${sel}<div class="lay"><div>${L.map(x=>`<button class="sl ${x.id==s.id?"on":""}" onclick="S.sel='${x.id}';S.edit=false;render()"><b>${e(fd(x.date))}</b><br><span class="mute">${e(x.lieu)}, ${CAT[x.categorie||"fianarankira"]}, ${pct(x)}% présents${x.statut=="open"?" · en cours":""}</span></button>`).join("")}</div>
+ <div class="card" style="margin-top:0"><h2>${e(s.lieu)}, ${e(fd(s.date))} <span class="tag tb">${CAT[s.categorie||"fianarankira"]}</span></h2>
+ ${LEVEL=="superadmin"?`<div class="tools"><button onclick="formS('${s.id}')">Modifier la présence</button><button onclick="S.edit=!S.edit;render()">${S.edit?"Terminer les corrections":"Corriger les statuts"}</button><button onclick="askDelS('${s.id}')" style="color:var(--a)">Supprimer</button></div>`:""}
  <div class="chips"><div class="cP"><b>${n.P}</b>Présents</div><div class="cR"><b>${n.R}</b>Retards</div><div class="cA"><b>${n.A}</b>Absents</div></div>${traceS(s)}
- ${S.edit&&LEVEL=="superadmin"?`<p class="mute">Chaque correction est inscrite au journal.</p><input type="search" placeholder="Numéro ou nom, puis Entrée" value="${e(S.q3)}" onchange="S.q3=this.value;render()" aria-label="Rechercher un membre"><br><br><div class="sc"><table><thead><tr><th>N°</th><th>Appellation</th><th>Nom complet</th><th>Statut</th><th>Pointé par</th></tr></thead><tbody>${S.members.filter(m=>!q||String(m.numero)==q||m.nom_complet.toLowerCase().includes(q)||m.appellation.toLowerCase().includes(q)).map(m=>{const c=stt(s,m.numero);return `<tr><td>${m.numero}</td><td>${e(ap(m))}</td><td>${e(m.nom_complet)}</td><td><select aria-label="Statut de ${e(ap(m))}" onchange="setS('${s.id}',${m.numero},this.value)">${["P","R","A"].map(y=>`<option ${c==y?"selected":""}>${y}</option>`).join("")}</select></td><td class="mute">${trM(s,m.numero)}</td></tr>`}).join("")}</tbody></table></div>`
- :["P","R","A"].map(k=>{const M=S.members.filter(m=>stt(s,m.numero)==k);return `<h3>${{P:"Présents",R:"Retards",A:"Absents"}[k]} (${M.length})</h3><div class="pills">${M.map(m=>`<span class="pill b${k}" title="${trM(s,m.numero)}">${m.numero} · ${e(ap(m))}</span>`).join("")||'<span class="mute">Aucun</span>'}</div>`}).join("")}</div></div>`}
+ ${S.edit&&LEVEL=="superadmin"?`<p class="mute">Chaque correction est inscrite au journal.</p><input type="search" placeholder="Numéro ou nom, puis Entrée" value="${e(S.q3)}" onchange="S.q3=this.value;render()" aria-label="Rechercher un membre"><br><br><div class="sc"><table><thead><tr><th>N°</th><th>Appellation</th><th>Nom complet</th><th>Statut</th><th>Pointé par</th></tr></thead><tbody>${pop(s).filter(m=>!q||String(m.numero)==q||m.nom_complet.toLowerCase().includes(q)||m.appellation.toLowerCase().includes(q)).map(m=>{const c=stt(s,m.numero);return `<tr><td>${m.numero}</td><td>${e(ap(m))}</td><td>${e(m.nom_complet)}</td><td><select aria-label="Statut de ${e(ap(m))}" onchange="setS('${s.id}',${m.numero},this.value)">${["P","R","A"].map(y=>`<option ${c==y?"selected":""}>${y}</option>`).join("")}</select></td><td class="mute">${trM(s,m.numero)}</td></tr>`}).join("")}</tbody></table></div>`
+ :["P","R","A"].map(k=>{const M=pop(s).filter(m=>stt(s,m.numero)==k);return `<h3>${{P:"Présents",R:"Retards",A:"Absents"}[k]} (${M.length})</h3><div class="pills">${M.map(m=>`<span class="pill b${k}" title="${trM(s,m.numero)}">${m.numero} · ${e(ap(m))}</span>`).join("")||'<span class="mute">Aucun</span>'}</div>`}).join("")}</div></div>`}
 function setS(sid,n,val){(S.pts[sid]=S.pts[sid]||{})[n]=val;
  act(()=>api("POST","pointages?on_conflict=seance_id,numero",{seance_id:sid,numero:n,statut:val,auto:false},{Prefer:"resolution=merge-duplicates,return=minimal"}),"Statut modifié et inscrit au journal.")}
 function formS(id){const s=id?S.seances.find(x=>x.id==id):{date:new Date().toISOString().slice(0,10),lieu:"Salle principale"};
- $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Séance"><h2>${id?"Modifier la séance":"Nouvelle séance"}</h2><label class="mute" for="s_d">Date</label><br><input id="s_d" type="date" value="${e(s.date)}" class="full"><br><label class="mute" for="s_l">Lieu</label><br><input id="s_l" value="${e(s.lieu)}" class="full">${id?"":`<p class="mute">Tous les membres sont d’abord marqués absents. Corrigez ensuite les statuts dans la liste.</p>`}<div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveS(${id?`'${id}'`:"null"})">Enregistrer</button></div></div></div>`}
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Présence"><h2>${id?"Modifier la présence":"Nouvelle présence"}</h2>${id?"":`<label class="mute" for="s_c">Catégorie</label><br><select id="s_c" class="full"><option value="fianarankira">Fianarankira (liste Membre)</option><option value="fivoriana">Fivoriana (Vaomiera et Mpiandraikitra)</option></select><br>`}<label class="mute" for="s_d">Date</label><br><input id="s_d" type="date" value="${e(s.date)}" class="full"><br><label class="mute" for="s_l">Lieu</label><br><input id="s_l" value="${e(s.lieu)}" class="full">${id?"":`<p class="mute">Tous les membres sont d’abord marqués absents. Corrigez ensuite les statuts dans la liste.</p>`}<div class="tools" style="margin-top:14px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveS(${id?`'${id}'`:"null"})">Enregistrer</button></div></div></div>`}
 function saveS(id){const d=$("#s_d").value,l=$("#s_l").value.trim();if(!d||!l)return toast("Renseignez la date et le lieu.");
- act(async()=>{if(id)await api("PATCH","seances?id=eq."+id,{date:d,lieu:l});else{const r=await api("POST","seances",{date:d,lieu:l,statut:"done"},{Prefer:"return=representation"});S.sel=r[0].id}},id?"Séance modifiée.":"Séance ajoutée.")}
-function askDelS(id){const s=S.seances.find(x=>x.id==id);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer cette séance ?</h2><p>${e(fd(s.date))}, ${e(s.lieu)}. Tous ses pointages seront supprimés. Cette action est définitive.</p><div class="tools"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="delS('${id}')">Supprimer</button></div></div></div>`}
-function delS(id){S.sel=null;act(()=>api("DELETE","seances?id=eq."+id),"Séance supprimée.")}
+ act(async()=>{if(id)await api("PATCH","seances?id=eq."+id,{date:d,lieu:l});else{const r=await api("POST","seances",{date:d,lieu:l,statut:"done",categorie:$("#s_c").value},{Prefer:"return=representation"});S.sel=r[0].id}},id?"Présence modifiée.":"Présence ajoutée.")}
+function askDelS(id){const s=S.seances.find(x=>x.id==id);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer cette présence ?</h2><p>${e(fd(s.date))}, ${e(s.lieu)}. Tous ses pointages seront supprimés. Cette action est définitive.</p><div class="tools"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="delS('${id}')">Supprimer</button></div></div></div>`}
+function delS(id){S.sel=null;act(()=>api("DELETE","seances?id=eq."+id),"Présence supprimée.")}
 async function lg(v){
  v.innerHTML=`<div class="card mute">Chargement du journal…</div>`;
  try{const L=await api("GET","corrections?select=*&order=a.desc&limit=300");
-  v.innerHTML=`<div class="card"><h2>Journal des corrections</h2>${L.length?`<div class="sc"><table><thead><tr><th>Date</th><th>Séance</th><th>Membre</th><th>Modification</th><th>Par</th></tr></thead><tbody>${L.map(l=>{const s=S.seances.find(x=>x.id==l.seance_id);return `<tr><td>${new Date(l.a).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${s?e(ds(s.date)+", "+s.lieu):"—"}</td><td>N° ${e(l.numero)} ${e(ap(mem(l.numero)))}</td><td>${e(l.ancien)} → ${e(l.nouveau)}</td><td>${e(who(l.par))}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="mute">Aucune correction pour l’instant.</p>`}</div>`}
+  v.innerHTML=`<div class="card"><h2>Journal des corrections</h2>${L.length?`<div class="sc"><table><thead><tr><th>Date</th><th>Présence</th><th>Membre</th><th>Modification</th><th>Par</th></tr></thead><tbody>${L.map(l=>{const s=S.seances.find(x=>x.id==l.seance_id);return `<tr><td>${new Date(l.a).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${s?e(ds(s.date)+", "+s.lieu):"—"}</td><td>N° ${e(l.numero)} ${e(ap(nameIn(s,l.numero)))}</td><td>${e(l.ancien)} → ${e(l.nouveau)}</td><td>${e(who(l.par))}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="mute">Aucune correction pour l’instant.</p>`}</div>`}
  catch(x){x.message=="auth"?loginView("Session expirée."):v.innerHTML=`<div class="card">Erreur : ${e(x.message)}</div>`}
 }
 function csv(){
@@ -344,17 +364,17 @@ function csv(){
  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="presences.csv";a.click();
 }
 function ex(v){
- const D=[...done()].reverse(),n=D.filter(x=>S.sx[x.id]).length;
- v.innerHTML=`<h1>Export</h1><p class="mute">Cochez les séances à exporter, puis choisissez le format.</p>
- <div class="card"><div class="hd2"><h2 style="margin:0">Séances enregistrées (${D.length})</h2><label class="chk2"><input type="checkbox" ${D.length&&n==D.length?"checked":""} onchange="selAll(this.checked)"> Tout sélectionner</label></div>
- ${D.length?D.map(x=>`<label class="sx"><input type="checkbox" ${S.sx[x.id]?"checked":""} onchange="S.sx['${x.id}']=this.checked;render()"><span><b>${e(fd(x.date))}</b><br><span class="mute">${e(x.lieu)}, ${pct(x)}% présents</span></span></label>`).join(""):`<p class="mute">Aucune séance validée pour l’instant.</p>`}</div>
+ const XC=S.xc||"fianarankira",D=[...done()].filter(x=>(x.categorie||"fianarankira")==XC).reverse(),n=D.filter(x=>S.sx[x.id]).length;
+ v.innerHTML=`<h1>Export</h1><p class="mute">Choisissez la catégorie, cochez les présences à exporter, puis le format.</p><label class="lb" for="xc">Catégorie</label><select id="xc" class="full" style="max-width:320px" onchange="S.xc=this.value;render()">${["fianarankira","fivoriana"].map(k=>`<option value="${k}" ${XC==k?"selected":""}>${CAT[k]}</option>`).join("")}</select><div style="height:12px"></div>
+ <div class="card"><div class="hd2"><h2 style="margin:0">Présences enregistrées (${D.length})</h2><label class="chk2"><input type="checkbox" ${D.length&&n==D.length?"checked":""} onchange="selAll(this.checked)"> Tout sélectionner</label></div>
+ ${D.length?D.map(x=>`<label class="sx"><input type="checkbox" ${S.sx[x.id]?"checked":""} onchange="S.sx['${x.id}']=this.checked;render()"><span><b>${e(fd(x.date))}</b><br><span class="mute">${e(x.lieu)}, ${pct(x)}% présents</span></span></label>`).join(""):`<p class="mute">Aucune présence validée pour l’instant.</p>`}</div>
  <div class="card"><h2>Format</h2><div class="seg" role="radiogroup" aria-label="Format du fichier">${[["csv","CSV (.csv)"],["xlsx","Excel (.xlsx)"]].map(([k,l])=>`<button role="radio" aria-checked="${(S.fmt||"csv")==k}" onclick="S.fmt='${k}';render()">${l}</button>`).join("")}</div>
- <p class="mute" style="margin-top:12px">Colonne 1 : n. Colonne 2 : Appellation. Ensuite une colonne par séance : la date en première ligne, puis le statut (P, R ou A) de chaque membre.</p>
- <button class="main" ${n?"":"disabled"} onclick="doEx()">${ic("dl",18)} Exporter ${n} séance${n>1?"s":""}</button></div>`}
-function selAll(c){done().forEach(x=>S.sx[x.id]=c);render()}
-function table(){const D=done().filter(x=>S.sx[x.id]);
+ <p class="mute" style="margin-top:12px">Colonne 1 : n. Colonne 2 : Appellation. Ensuite une colonne par présence : la date en première ligne, puis le statut (P, R ou A) de chaque membre.</p>
+ <button class="main" ${n?"":"disabled"} onclick="doEx()">${ic("dl",18)} Exporter ${n} présence${n>1?"s":""}</button></div>`}
+function selAll(c){done().filter(x=>(x.categorie||"fianarankira")==(S.xc||"fianarankira")).forEach(x=>S.sx[x.id]=c);render()}
+function table(){const XC=S.xc||"fianarankira",D=done().filter(x=>S.sx[x.id]&&(x.categorie||"fianarankira")==XC);
  const H=D.map(x=>{const d=new Date(x.date+"T12:00").toLocaleDateString("fr-FR");return D.filter(y=>y.date==x.date).length>1?d+" ("+x.lieu+")":d});
- const r=[["n","Appellation"].concat(H)];S.members.forEach(m=>r.push([m.numero,ap(m)].concat(D.map(x=>stt(x,m.numero)))));return r}
+ const r=[["n","Appellation"].concat(H)];pop({categorie:XC}).forEach(m=>r.push([m.numero,ap(m)].concat(D.map(x=>stt(x,m.numero)))));return r}
 const lib=()=>window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";t.onload=ok;t.onerror=ko;document.head.appendChild(t)});
 function saveFile(b,n){const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 async function doEx(){const T=table(),st=new Date().toISOString().slice(0,10);
@@ -364,17 +384,19 @@ async function doEx(){const T=table(),st=new Date().toISOString().slice(0,10);
 
 const fdt=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Jamais";
 const rb=a=>`<span class="tag ${a.role=="superadmin"?"bR":a.role=="admin"?"tb":"bP"}">${ROLE[a.role]}</span>`;
-const actOf=a=>{const T=TK.d?TK.d.t:[];return{f:T.filter(x=>x.fait_par==a.user_id).length,o:T.filter(x=>x.statut=="ouverte"&&(x.attrib_type=="toutes"||(x.attrib_type=="personne"&&x.attrib_user==a.user_id)||(x.attrib_type=="section"&&a.section&&x.attrib_section==a.section))),p:Object.values(S.pp).reduce((n,P)=>n+Object.values(P).filter(y=>!y.auto&&y.pointe_par==a.user_id).length,0)}};
+const actOf=a=>{const T=TK.d?TK.d.t:[];return{f:T.filter(x=>x.fait_par==a.user_id).length,o:T.filter(x=>x.statut=="ouverte"&&(x.attrib_type=="libre"||(x.attrib_type=="personne"&&x.attrib_user==a.user_id)||(x.attrib_type=="section"&&a.section&&x.attrib_section==a.section))),p:Object.values(S.pp).reduce((n,P)=>n+Object.values(P).filter(y=>!y.auto&&y.pointe_par==a.user_id).length,0)}};
 async function ga(v){
  v.innerHTML=`<div class="hd2"><h1>Gestion des comptes</h1><button class="main" onclick="formA()">Ajouter un compte</button></div><div id="al"><div class="card mute">Chargement…</div></div>`;
  try{S.adm=await api("POST","rpc/lister_admins",{});drawA()}
  catch(x){x.message=="auth"?loginView("Session expirée."):$("#al").innerHTML=`<div class="card"><b>Impossible de charger la liste.</b><p class="mute">${e(x.message)}</p><p class="mute">Si le message évoque une fonction introuvable, exécutez le script 08_roles_sections.sql dans Supabase.</p></div>`}}
 async function us(v){
- v.innerHTML=`<h1>Utilisateurs</h1><p class="mute">Supervision : rôle, section et activité de chaque compte.</p><div id="al"><div class="card mute">Chargement…</div></div>`;
+ v.innerHTML=`<h1>Utilisateurs</h1><p class="mute">Supervision : Vaomiera (utilisateurs) et Mpiandraikitra (admins et SuperAdmin).</p><div id="al"><div class="card mute">Chargement…</div></div>`;
  try{S.adm=await api("POST","rpc/lister_admins",{});drawA()}
  catch(x){x.message=="auth"?loginView("Session expirée."):$("#al").innerHTML=`<div class="card"><b>Impossible de charger la liste.</b><p class="mute">${e(x.message)}</p></div>`}}
 function drawA(){const sa=LEVEL=="superadmin";
- $("#al").innerHTML=`<div class="card"><div class="sc"><table><thead><tr><th>Nom</th>${sa?"<th>E-mail</th>":""}<th>Rôle</th><th>Section</th><th>Dernière connexion</th>${sa?"":"<th>Tâches finies</th><th>Pointages</th>"}<th></th></tr></thead><tbody>${S.adm.map(a=>{const c=actOf(a);return `<tr><td>${e(a.nom||"—")}</td>${sa?`<td>${e(a.email)}</td>`:""}<td>${rb(a)}</td><td>${e(SEC[a.section]||"—")}</td><td>${fdt(a.last_sign_in_at)}</td>${sa?"":`<td>${c.f}</td><td>${c.p}</td>`}<td><button onclick="fiA('${a.user_id}')">Consulter</button>${sa&&a.role!="superadmin"?` <button onclick="formC('${a.user_id}')">Modifier</button> <button onclick="askDelA('${a.user_id}')" style="color:var(--a)">Supprimer</button>`:""}</td></tr>`}).join("")}</tbody></table></div></div>`}
+ const tb=(L,vao)=>`<div class="sc"><table><thead><tr><th>N°</th><th>Nom</th>${sa?"<th>E-mail</th>":""}<th>${vao?"Section":"Niveau"}</th><th>Dernière connexion</th>${sa?"":"<th>Tâches finies</th><th>Pointages</th>"}<th></th></tr></thead><tbody>${L.map(a=>{const c=actOf(a);return `<tr><td>${a.numero||"—"}</td><td>${e(a.nom||"—")}</td>${sa?`<td>${e(a.email)}</td>`:""}<td>${vao?e(SEC[a.section]||"—"):rb(a)}</td><td>${fdt(a.last_sign_in_at)}</td>${sa?"":`<td>${c.f}</td><td>${c.p}</td>`}<td><button onclick="fiA('${a.user_id}')">Consulter</button>${sa&&a.role!="superadmin"?` <button onclick="formC('${a.user_id}')">Modifier</button> <button onclick="askDelA('${a.user_id}')" style="color:var(--a)">Supprimer</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="8" class="mute">Aucun compte.</td></tr>`}</tbody></table></div>`;
+ const V=S.adm.filter(a=>a.role=="user"),M=S.adm.filter(a=>a.role!="user");
+ $("#al").innerHTML=`<div class="card"><h2>Vaomiera <span class="mute">(utilisateurs, ${V.length})</span></h2>${tb(V,true)}</div><div class="card"><h2>Mpiandraikitra <span class="mute">(admins et SuperAdmin, ${M.length})</span></h2>${tb(M,false)}</div>`}
 function fiA(id){const a=S.adm.find(x=>x.user_id==id),c=actOf(a),sa=LEVEL=="superadmin";
  $("#md").innerHTML=`<div class="modal" onclick="if(event.target==this)$('#md').innerHTML=''"><div class="card" role="dialog" aria-label="Compte"><div class="who">${av(1,a.nom||a.email)}<div><h2 style="margin:0">${e(a.nom||"Sans nom")}</h2><div class="mute">${ROLE[a.role]}${a.section?", section "+e(SEC[a.section]):""}</div></div></div>
  <dl class="fl" style="margin-top:14px">${sa?`<dt>E-mail</dt><dd>${e(a.email)}</dd>`:""}<dt>Créé le</dt><dd>${fdt(a.created_at)}</dd><dt>Dernière connexion</dt><dd>${fdt(a.last_sign_in_at)}</dd><dt>Tâches finies</dt><dd>${c.f}</dd><dt>Pointages saisis</dt><dd>${c.p}</dd></dl>
@@ -405,13 +427,13 @@ function askDelA(id){const a=S.adm.find(x=>x.user_id==id);$("#md").innerHTML=`<d
 async function delA(id){try{await api("POST","rpc/supprimer_admin",{p_id:id});$("#md").innerHTML="";toast("Administrateur supprimé.");ga($("#v"))}catch(x){toast("Échec : "+x.message)}}
 
 const traceS=s=>{const P=S.pp[s.id]||{},c={};let au=0;Object.values(P).forEach(x=>{if(x.auto)au++;else c[x.pointe_par]=(c[x.pointe_par]||0)+1});
- return `<p class="trace">Séance ouverte par ${e(who(s.created_by))} le ${fdh(s.created_at)}${s.valide_par?`, validée par ${e(who(s.valide_par))} le ${fdh(s.valide_a)}`:""}.<br>Pointages saisis par : ${Object.keys(c).map(k=>e(who(k))+" ("+c[k]+")").join(", ")||"aucun"}${au?`, ${au} absent(s) enregistré(s) automatiquement`:""}.</p>`};
+ return `<p class="trace">Présence ouverte par ${e(who(s.created_by))} le ${fdh(s.created_at)}${s.valide_par?`, validée par ${e(who(s.valide_par))} le ${fdh(s.valide_a)}`:""}.<br>Pointages saisis par : ${Object.keys(c).map(k=>e(who(k))+" ("+c[k]+")").join(", ")||"aucun"}${au?`, ${au} absent(s) enregistré(s) automatiquement`:""}.</p>`};
 const trM=(s,n)=>{const x=(S.pp[s.id]||{})[n];return x?(x.auto?"Automatique":e(who(x.pointe_par))+" à "+hm(x.pointe_a)):"—"};
 const Z=()=>TK.d?TK.d.t:[];
 const usersCard=()=>`<section class="card"><div class="hd2"><h2>Utilisateurs</h2><a class="lk" href="#us">Voir</a></div>${PPL.filter(x=>x.role=="user"&&!x.label.endsWith("(supprimé)")).length?Object.entries(SEC).map(([k,l])=>`<div class="row"><span>${l}</span><b>${PPL.filter(x=>x.section==k&&!x.label.endsWith("(supprimé)")).length}</b></div>`).join(""):`<p class="mute">Aucun utilisateur pour l’instant.</p>`}</section>`;
 const stat=()=>`<span class="tag cR">Données statiques</span>`;
 function home(v){
- const D=done(),last=D[D.length-1],o=Z().filter(x=>x.statut=="ouverte").sort((a,b)=>a.delai<b.delai?-1:1),w=Z().filter(x=>x.statut=="en_attente").length;
+ const D=doneF(),last=D[D.length-1],o=Z().filter(x=>x.statut=="ouverte").sort((a,b)=>a.delai<b.delai?-1:1),w=Z().filter(x=>x.statut=="en_attente").length;
  v.innerHTML=`<div class="script">Bonjour</div><p class="mute" style="margin-bottom:14px">${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</p>
  <div class="home3"><section class="card"><div class="hd2"><h2>Présence</h2><a class="lk" href="#dp">Détail</a></div>
  ${last?`<p class="mute">${e(fd(last.date))}, ${e(last.lieu)}</p><div style="text-align:center">${ring(cnt(last))}</div><div class="chips"><div class="cP"><b>${cnt(last).P}</b>Présents</div><div class="cR"><b>${cnt(last).R}</b>Retards</div><div class="cA"><b>${cnt(last).A}</b>Absents</div></div><h3>Évolution</h3>${spark(D)}`:`<p class="mute">Aucune présence enregistrée pour l’instant. Les chiffres apparaîtront après le premier pointage validé.</p>`}</section>
