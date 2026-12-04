@@ -1,0 +1,15 @@
+/* Graphiques : histogramme, anneau, courbes */
+function spark(D){const L=D.slice(-8);return `<svg viewBox="0 0 ${Math.max(L.length,4)*40} 72" width="100%" role="img" aria-label="Taux de présence">${L.map((s,i)=>{const p=pct(s),h=p*.46;return `<rect class="fP" x="${8+i*40}" y="${54-h}" width="26" height="${h}" rx="3"/><text x="${21+i*40}" y="${50-h}" text-anchor="middle">${p}</text><text x="${21+i*40}" y="68" text-anchor="middle">${ds(s.date)}</text>`}).join("")}</svg>`}
+function ring(c){const sz=150,t=c.P+c.R+c.A||1,R=sz/2-11,L=2*Math.PI*R;let o=0;const g=(n,k)=>{const l=n/t*L,x=`<circle cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="var(--${k})" stroke-width="14" stroke-dasharray="${l} ${L-l}" stroke-dashoffset="${-o}" transform="rotate(-90 ${sz/2} ${sz/2})"/>`;o+=l;return x};
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" role="img" aria-label="Répartition des présents, retards et absents"><circle cx="${sz/2}" cy="${sz/2}" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>${g(c.P,"p")}${g(c.R,"r")}${g(c.A,"a")}<text x="50%" y="55%" text-anchor="middle" class="rt">${Math.round((c.P+c.R)/t*100)}%</text></svg>`}
+const mon=t=>{const d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function lineChart(L,Z){const w=320,h=150,px=30,py=16,mx=Math.max(1,...Z.flatMap(s=>s[1])),X=i=>px+(w-px-12)*i/(L.length-1),Y=v=>h-py-(h-2*py)*v/mx;
+ const grid=[0,.5,1].map(f=>`<line x1="${px}" x2="${w-12}" y1="${Y(mx*f)}" y2="${Y(mx*f)}" stroke="var(--line)"/><text x="${px-6}" y="${Y(mx*f)+4}" text-anchor="end">${Math.round(mx*f)}</text>`).join("");
+ const lines=Z.map(s=>`<path d="${s[1].map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" ")}" fill="none" stroke="${s[2]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+s[1].map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${s[2]}"><title>${s[0]} : ${v}</title></circle>`).join("")).join("");
+ const lab=L.map((l,i)=>i%2?"":`<text x="${X(i)}" y="${h-2}" text-anchor="middle">${ds(l)}</text>`).join("");
+ return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Courbes">${grid}${lines}${lab}</svg><div class="lg">${Z.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]}</span>`).join("")}</div>`}
+function curves(){
+ const T=TK.d.t.filter(x=>x.statut=="ouverte"||x.statut=="faite"),W=[];for(let i=9;i>=0;i--){const d=new Date();d.setDate(d.getDate()-7*i);W.push(mon(d))}
+ const cr=W.map(w=>T.filter(x=>mon(x.cree_a)==w).length),fi=W.map(w=>T.filter(x=>x.fait_a&&mon(x.fait_a)==w).length),c0=T.filter(x=>mon(x.cree_a)<W[0]).length,f0=T.filter(x=>x.fait_a&&mon(x.fait_a)<W[0]).length;
+ const cum=(a,b)=>{let s=b;return a.map(v=>s+=v)};
+ return `<div class="two2"><div class="card"><h2>Créées et terminées (cumul)</h2>${lineChart(W,[["Créées",cum(cr,c0),"var(--blue)"],["Terminées",cum(fi,f0),"var(--p)"]])}</div><div class="card"><h2>Rythme par semaine</h2>${lineChart(W,[["Créées",cr,"var(--blue)"],["Terminées",fi,"var(--p)"]])}</div></div>`}

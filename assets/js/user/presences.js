@@ -1,0 +1,13 @@
+/* Utilisateur : présences enregistrées (lecture seule) */
+async function hist(v){
+ v.innerHTML=`<h1>Présences enregistrées</h1><p class="mute">Consultation uniquement.</p><label class="lb" for="hf">Catégorie</label><select id="hf" class="full" onchange="S.hf=this.value;drawH()">${[["","Toutes"],["fianarankira","Fianarankira"],["fivoriana","Fivoriana"]].map(([k,l])=>`<option value="${k}" ${S.hf==k?"selected":""}>${l}</option>`).join("")}</select><div style="height:12px"></div><div id="hl"><div class="card mute">Chargement…</div></div>`;
+ try{await loadHist();drawH()}
+ catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):$("#hl").innerHTML=`<div class="card">Erreur : ${e(x.message)}<br><br><button onclick="S.hist=null;render()">Réessayer</button></div>`}}
+function drawH(){
+ const H=S.hist.filter(s=>!S.hf||(s.categorie||"fianarankira")==S.hf);$("#hl").innerHTML=H.length?H.map(s=>{const N=(S.rosters[s.categorie||"fianarankira"]||[]).length,op=S.hsel==s.id,t=s.st,p=t?t.p:0,r=t?t.r:0,a=Math.max(N-p-r,0);
+  return `<div class="card hx"><button class="hrow" aria-expanded="${op}" onclick="openH('${s.id}')"><span class="hd8"><b>${e(fd(s.date))}</b><span class="mute">${e(lieuOf(s))} <span class="tag tb">${CAT[s.categorie||"fianarankira"]}</span></span></span>${t?`<span class="stk" aria-hidden="true"><i class="sp" style="flex:${p}"></i><i class="sr" style="flex:${r}"></i><i class="sa" style="flex:${a}"></i></span><span class="pc">${N?Math.round((p+r)/N*100):0}%</span>`:""}</button>${op?`<div class="det">${detH(s.id)}</div>`:""}</div>`}).join(""):`<div class="card"><b>Aucune présence enregistrée.</b><p class="mute">Les présences validées apparaîtront ici.</p></div>`}
+function detH(id){const d=S.hdet[id];if(!d)return `<p class="mute">Chargement…</p>`;const m={};d.forEach(x=>m[x.numero]=x.statut);
+ return ["P","R","A"].map(k=>{const L=(S.rosters[(S.hist.find(z=>z.id==id)||{}).categorie||"fianarankira"]||[]).filter(x=>(m[x.numero]||"A")==k);return `<h3>${{P:"Présents",R:"Retards",A:"Absents"}[k]} (${L.length})</h3><div class="pills">${L.map(x=>`<span class="pill b${k}">${x.numero} · ${e(x.appellation)}</span>`).join("")||'<span class="mute">Aucun</span>'}</div>`}).join("")}
+async function openH(id){S.hsel=S.hsel==id?null:id;drawH();if(S.hsel&&!S.hdet[id]){try{S.hdet[id]=await all("pointages?select=numero,statut&seance_id=eq."+id);drawH()}catch(x){toast("Échec : "+x.message)}}}
+
+async function loadHist(){if(S.hist||!can("presence"))return;if(false)return;const s=await api("GET","seances?select=*&statut=eq.done&order=date.desc,created_at.desc&limit=40"),t=await api("GET","seance_stats?select=*").catch(()=>[]),m={};t.forEach(x=>m[x.seance_id]=x);S.hist=s.map(x=>Object.assign({},x,{st:m[x.id]||null}))}
