@@ -10,4 +10,4 @@ function render(){
  $("#sn").innerHTML=grp=="pres"?[["pt","Nouveau pointage"],["hist","Présences enregistrées"]].map(([k,l])=>`<a href="#${k}" aria-current="${S.tab==k}">${l}</a>`).join(""):"";
  const v=$("#v");
  ({home:homeA,pt:renderPt,hist:hist,fin:finU,tk:()=>tasksView(v),fb:()=>fbView(v),acc:()=>{ACE=false;accountView(v,"user")}})[S.tab](v)}
-window.addEventListener("hashchange",()=>{if(AU&&document.body.classList.contains("in")){render();pageTop()}});
+window.addEventListener("hashchange",()=>{if(AU&&document.body.classList.contains("in")){render();scrollTo(0,0)}});
