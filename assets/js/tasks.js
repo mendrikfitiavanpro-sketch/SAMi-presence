@@ -23,7 +23,7 @@ function tasksView(v){TK.v=v;TK.draw=()=>drawT();
 function drawT(){
  const v=TK.v,sp=SUP();
  if(TK.err){v.innerHTML=`<h1>Tâches</h1>`+tkErr();return}
- const T=TK.d.t,G={mine:T.filter(x=>x.statut=="ouverte"&&mineT(x)&&x.attrib_type!="libre"),open:T.filter(x=>x.statut=="ouverte"),att:T.filter(x=>x.statut=="en_attente"),done:T.filter(x=>x.statut=="faite"),ref:T.filter(x=>x.statut=="refusee")};
+ const T=TK.d.t,G={mine:T.filter(x=>x.statut=="ouverte"&&mineT(x)),open:T.filter(x=>x.statut=="ouverte"),att:T.filter(x=>x.statut=="en_attente"),done:T.filter(x=>x.statut=="faite"),ref:T.filter(x=>x.statut=="refusee")};
  if(!TK.f)TK.f=sp&&G.att.length?"att":"mine";
  const F=[["mine","Mes tâches"],["open","En cours"],["att","En attente de validation"],["done","Finies"],["ref","Refusées"]];
  v.innerHTML=`<div class="hd2"><h1>Tâches</h1><button class="main" onclick="formT()">Nouvelle tâche</button></div>
