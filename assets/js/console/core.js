@@ -23,7 +23,7 @@ async function loadAll(){
 }
 async function act(f,ok){try{await f();await loadAll();$("#md").innerHTML="";render();if(ok)toast(ok)}catch(x){if(x.message=="auth")loginView("Session expirée, reconnectez-vous.");else toast("Échec : "+x.message)}}
 const NAV=LEVEL=="superadmin"?[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Finances","euro","off"],["dt","Tâches","task"]]],["don","Données","db",[["mb","Membres","users"],["se","Présences","cal"],["lg","Journal","log"]]],["fin","Finances","euro"],["tk","Tâches","task"],["fbs","Feedbacks","msg"],["ex","Export","dl"],["cpt","Compte","key",[["ga","Gestion des comptes","shield"],["acc","Mon compte","user"]]]]
- :[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["dt","Tâches","task"]]],["se","Présences","cal"],["us","Utilisateurs","users"],["tk","Tâches","task"],["fb","Feedback","msg"],["acc","Mon compte","user"]];
+ :[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Finances","euro","off"],["dt","Tâches","task"]]],["se","Présences","cal"],["us","Utilisateurs","users"],["tk","Tâches","task"],["fb","Feedback","msg"],["acc","Mon compte","user"]];
 const ALLOWED=NAV.flatMap(x=>x[3]?x[3].map(c=>c[0]):[x[0]]);
 S.og={};S.sx={};S.edit=false;
 const go=p=>{location.hash="#"+p};
