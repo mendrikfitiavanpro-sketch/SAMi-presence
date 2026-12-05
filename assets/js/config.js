@@ -1,6 +1,6 @@
 /* CONFIGURATION UNIQUE : c'est ici que l'on change la version, la clé publique et la liste des fichiers de chaque page. */
 const CFG={
-  V:"2026.12.04-1",   /* À CHANGER à chaque mise à jour : force le rechargement des fichiers modifiés */
+  V:"2026.12.05-1",   /* À CHANGER à chaque mise à jour : force le rechargement des fichiers modifiés */
   SB:"https://hwzlpkswspvvmqrpftzz.supabase.co",
   KEY:"sb_publishable_YyxnogelYqmc_IMAAg3A6Q_8fd9tMTQ",   /* clé publique uniquement, jamais la clé secrète */
   PWA:false,          /* true = application installable avec cache (voir LISEZMOI.md) */
