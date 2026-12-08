@@ -21,6 +21,7 @@ function accountView(v,role){
   <div class="card"><h2>Adresse e-mail</h2><label class="lb" for="em2">Nouvelle adresse e-mail</label><input id="em2" type="email" autocomplete="off" class="full" value="${e(AU.email)}"><label class="lb" for="ep">Mot de passe actuel (pour confirmer)</label><input id="ep" type="password" autocomplete="current-password" class="full"><div class="err" id="ee" role="alert"></div><button class="main" id="se">Enregistrer l’adresse</button></div>
   <div class="card"><h2>Changer le mot de passe</h2><label class="lb" for="p0">Mot de passe actuel</label><input id="p0" type="password" autocomplete="current-password" class="full"><label class="lb" for="p1">Nouveau mot de passe (8 caractères minimum)</label><input id="p1" type="password" autocomplete="new-password" class="full"><label class="lb" for="p2">Confirmer le nouveau mot de passe</label><input id="p2" type="password" autocomplete="new-password" class="full"><div class="err" id="pe" role="alert"></div><button class="main" id="ps">Enregistrer le mot de passe</button></div>
   <button id="fin">Terminer les modifications</button>`:""}
+  <div class="card"><h2>Mes autorisations</h2>${ME.role=="superadmin"?`<p class="mute">Accès complet à tous les modules.</p>`:Object.entries(CATS).map(([k,l])=>`<div class="row"><span>${l}</span><span class="tag ${canE(k)?"bP":can(k)?"tb":"bA"}">${canE(k)?"Édition":can(k)?"Lecture":"Aucun accès"}</span></div>`).join("")}</div>
   ${window.__pwaPrompt?`<div class="card"><h2>Installer l’application</h2><p class="mute">Ajoutez SAMi à l’écran d’accueil de ce téléphone pour l’ouvrir comme une application.</p><button class="main" onclick="pwaInstall()">Installer</button></div>`:""}
   <div class="card"><h2>Session</h2><p class="mute">Vous serez déconnecté de cet appareil. Version ${e(CFG.V)}.</p><button onclick="logout()">${ic("out",18)} Se déconnecter</button></div>`;
   if(!ACE){$("#ed").onclick=()=>{ACE=true;accountView(v,role)};return}
@@ -53,3 +54,8 @@ let ACE=false;
 
 
 
+
+function evStatic(v){const ed=canE("evenements");
+ v.innerHTML=`<div class="hd2"><h1>Événements</h1><span class="tag cR">Données statiques</span></div><p class="mute">Aperçu de démonstration : aucun événement n’est encore enregistré.</p>
+ ${ed?`<button class="main full" onclick="toast('L’ajout d’événements sera disponible dans une prochaine version.')">Ajouter un événement</button>`:`<p class="mute">Vue non détaillée. L’autorisation d’édition permet d’ajouter des événements.</p>`}
+ <div class="card"><h2>À venir</h2>${[["13","déc.","Sortie annuelle"],["20","déc.","Fin de la collecte"],["27","déc.","Fivoriana de fin d’année"]].map(r=>`<div class="evd" style="margin:12px 0"><div class="dt"><b>${r[0]}</b>${r[1]}</div><div><b>${r[2]}</b></div></div>`).join("")}</div>`}

@@ -9,13 +9,16 @@ const isLate=t=>t.statut=="ouverte"&&t.delai<today();
 const cibOf=id=>TK.d?TK.d.ci.filter(x=>x.tache_id==id):[];
 const secOfU=id=>((PPL.find(x=>x.user_id==id)||{}).section)||null;
 const secOfT=t=>{if(t.attrib_type=="section")return t.attrib_section;if(t.attrib_type=="personne")return secOfU(t.attrib_user);if(t.attrib_type=="cibles"){const z=[...new Set(cibOf(t.id).map(c=>secOfU(c.user_id)))];return z.length==1?z[0]:null}return null};
-const aLabel=t=>t.attrib_type=="libre"?"Libre":t.attrib_type=="admins"?"Admins":t.attrib_type=="section"?"Section "+(SEC[t.attrib_section]||"?"):t.attrib_type=="personne"?who(t.attrib_user):t.attrib_type=="cibles"?cibOf(t.id).length+" personne(s)":"À attribuer";
+const aLabel=t=>t.attrib_type=="libre"?"Libre":t.attrib_type=="admins"?"Admins":t.attrib_type=="section"?"Section "+(SEC[t.attrib_section]||"?"):t.attrib_type=="personne"?who(t.attrib_user):t.attrib_type=="cibles"?(TK.d&&TK.d.ci.length?cibOf(t.id).length+" personne(s)":"Plusieurs personnes"):"À attribuer";
 const mineT=t=>t.attrib_type=="cibles"?cibOf(t.id).some(c=>c.user_id==AU.uid):(t.attrib_type=="libre"||(t.attrib_type=="admins"&&SUP())||(t.attrib_type=="section"&&!!ME.section&&t.attrib_section==ME.section)||(t.attrib_type=="personne"&&t.attrib_user==AU.uid));
 const canFin=t=>t.statut=="ouverte"&&(t.attrib_type=="cibles"?cibOf(t.id).some(c=>c.user_id==AU.uid&&!c.fait):mineT(t));
 const concerne=t=>mineT(t)||t.cree_par==AU.uid;
 const prog=t=>t.statut=="faite"?100:t.progression;
 async function loadNames(){try{const a=await api("POST","rpc/annuaire",{}),n={};a.forEach(x=>n[x.user_id]=x.label);NM=n;PPL=a}catch(x){if(x.message=="auth")throw x}}
-async function tkLoad(){try{const r=await Promise.all([all("taches?select=*&order=delai.asc,cree_a.desc"),all("commentaires?select=*&order=cree_a.asc"),all("tache_cibles?select=*"),all("notes_admin?select=*").catch(()=>[]),loadNames()]);TK.d={t:r[0],c:r[1],ci:r[2],n:r[3]};TK.err=null}catch(x){if(x.message=="auth")throw x;TK.err=x.message}}
+async function tkLoad(){try{
+ if(canE("taches")){const r=await Promise.all([all("taches?select=*&order=delai.asc,cree_a.desc"),all("commentaires?select=*&order=cree_a.asc"),all("tache_cibles?select=*"),all("notes_admin?select=*").catch(()=>[]),loadNames()]);TK.d={t:r[0],c:r[1],ci:r[2],n:r[3]}}
+ else{const r=await Promise.all([all("taches_vue?select=*&order=delai.asc,cree_a.desc"),loadNames()]);TK.d={t:r[0],c:[],ci:[],n:[]}}
+ TK.err=null}catch(x){if(x.message=="auth")throw x;TK.err=x.message}}
 const tkErr=()=>`<div class="card"><b>Impossible de charger les tâches.</b><p class="mute">${e(TK.err)}</p><p class="mute">Si le message évoque une table ou une fonction introuvable, exécutez le script 10_taches_types_feedback.sql dans Supabase.</p></div>`;
 function tasksView(v){TK.v=v;TK.draw=()=>drawT();
  v.innerHTML=`<h1>Tâches</h1><div class="card mute">Chargement…</div>`;
@@ -26,14 +29,14 @@ function drawT(){
  const T=TK.d.t,G={mine:T.filter(x=>x.statut=="ouverte"&&mineT(x)),open:T.filter(x=>x.statut=="ouverte"),att:T.filter(x=>x.statut=="en_attente"),done:T.filter(x=>x.statut=="faite"),ref:T.filter(x=>x.statut=="refusee")};
  if(!TK.f)TK.f=sp&&G.att.length?"att":"mine";
  const F=[["mine","Mes tâches"],["open","En cours"],["att","En attente de validation"],["done","Finies"],["ref","Refusées"]];
- v.innerHTML=`<div class="hd2"><h1>Tâches</h1><button class="main" onclick="formT()">Nouvelle tâche</button></div>
+ v.innerHTML=`<div class="hd2"><h1>Tâches</h1>${canE("taches")?`<button class="main" onclick="formT()">Nouvelle tâche</button>`:""}</div>${canE("taches")?"":`<p class="mute">Vue non détaillée. L’autorisation d’édition permet d’ouvrir les tâches, d’en proposer et de les commenter.</p>`}
  ${sp?"":`<p class="mute">Les tâches que vous proposez sont envoyées à un Admin pour validation et attribution.</p>`}
  <div class="legend">${Object.entries(SEC).map(([k,l])=>`<span class="achip sc-${k}">${l}</span>`).join("")}</div>
  <label class="lb" for="tf">Afficher</label><select id="tf" class="full" onchange="TK.f=this.value;drawT()">${F.map(([k,l])=>`<option value="${k}" ${TK.f==k?"selected":""}>${l} (${G[k].length})</option>`).join("")}</select><div style="height:12px"></div>
  ${G[TK.f].length?G[TK.f].map(tRow).join(""):`<div class="card"><p class="mute">Aucune tâche dans cette catégorie.</p></div>`}`}
 function tRow(t){
  const ex=!!TK.x[t.id],pr=prog(t),sc=secOfT(t),c=sc?"sc-"+sc:"",B={en_attente:["À valider","bR"],ouverte:["En cours","tb"],faite:["Faite","bP"],refusee:["Refusée","bA"]}[t.statut];
- return `<div class="card tk tkc ${c}"><button class="trow" aria-expanded="${ex}" onclick="TK.x['${t.id}']=${!ex};drawT()"><span class="tn"><b class="${t.statut=="faite"?"dn":""}">${e(t.nom)}</b><span class="mute">${fdd(t.delai)}${isLate(t)?` <span class="late">en retard</span>`:""}, <span class="achip ${c}">${e(aLabel(t))}</span></span></span>${t.statut=="ouverte"||t.statut=="faite"?`<span class="mp"><span class="bar"><i style="width:${pr}%"></i></span>${pr}%</span>`:""}<span class="tag ${B[1]}">${B[0]}</span><span class="chv2">${ic("chev",18)}</span></button>${ex?tDet(t):""}</div>`}
+ return `<div class="card tk tkc ${c}"><button class="trow" aria-expanded="${ex}" ${canE("taches")?`onclick="TK.x['${t.id}']=${!ex};drawT()"`:""}><span class="tn"><b class="${t.statut=="faite"?"dn":""}">${e(t.nom)}</b><span class="mute">${fdd(t.delai)}${isLate(t)?` <span class="late">en retard</span>`:""}, <span class="achip ${c}">${e(aLabel(t))}</span></span></span>${t.statut=="ouverte"||t.statut=="faite"?`<span class="mp"><span class="bar"><i style="width:${pr}%"></i></span>${pr}%</span>`:""}<span class="tag ${B[1]}">${B[0]}</span>${canE("taches")?`<span class="chv2">${ic("chev",18)}</span>`:""}</button>${ex&&canE("taches")?tDet(t):""}</div>`}
 function tDet(t){
  const sp=SUP(),ci=cibOf(t.id),okc=ci.filter(c=>c.fait).length,col=t.attrib_type=="cibles",C=TK.d.c.filter(c=>c.tache_id==t.id),cl=C.filter(c=>c.cloture).pop(),rf=C.filter(c=>c.refus).pop(),nt=sp?TK.d.n.filter(x=>x.tache_id==t.id):[],pr=prog(t),opts=[...new Set([0,25,50,75,t.progression])].sort((a,b)=>a-b);
  const tr=[(t.valide_par&&t.valide_par==t.cree_par)?`Créée par ${e(who(t.cree_par))} le ${fdh(t.cree_a)}`:`Proposée par ${e(who(t.cree_par))} le ${fdh(t.cree_a)}`];
