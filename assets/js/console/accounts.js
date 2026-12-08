@@ -23,8 +23,14 @@ function drawA(){const sa=LEVEL=="superadmin";
   <dl class="fl">${sa?`<dt>E-mail</dt><dd>${e(a.email)}</dd>`:""}<dt>Niveau</dt><dd>${ROLE[a.role]}</dd>${a.section?`<dt>Section</dt><dd>${e(SEC[a.section])}</dd>`:""}<dt>Créé le</dt><dd>${fdt(a.created_at)}</dd><dt>Dernière connexion</dt><dd>${fdt(a.last_sign_in_at)}</dd><dt>Tâches finies</dt><dd>${c.f}</dd><dt>Pointages saisis</dt><dd>${c.p}</dd><dt>Tâches en cours</dt><dd>${c.o.length}</dd></dl>
   ${sa&&a.role!="superadmin"?permBlock(a):a.role=="superadmin"?`<p class="mute">Accès complet à tous les modules.</p>`:""}
   ${sa&&a.role!="superadmin"?`<h3>Mot de passe</h3><div class="tools"><input id="np_${id}" type="text" placeholder="8 caractères minimum" autocomplete="off"><button onclick="setPw('${id}')">Définir</button></div><div class="tools"><button onclick="formC('${id}')">Modifier le niveau ou la section</button><button onclick="askDelA('${id}')" style="color:var(--a)">Supprimer le compte</button></div>`:""}</div>`:""}</div>`};
- const V=S.adm.filter(a=>a.role=="user"),M=S.adm.filter(a=>a.role!="user");
- $("#al").innerHTML=`<h2>Vaomiera <span class="mute">(utilisateurs, ${V.length})</span></h2>${V.map(item).join("")||`<div class="card"><p class="mute">Aucun compte.</p></div>`}<h2 style="margin-top:18px">Mpiandraikitra <span class="mute">(admins et SuperAdmin, ${M.length})</span></h2>${M.map(item).join("")||`<div class="card"><p class="mute">Aucun compte.</p></div>`}`}
+ const nb=f=>S.adm.filter(f).length,fn=S.fn||"",fs=fn=="user"?(S.fs||""):"";
+ const L=S.adm.filter(a=>(!fn||a.role==fn)&&(!fs||a.section==fs));
+ const lv=[["","Tous les niveaux",S.adm.length],["user","Utilisateur",nb(a=>a.role=="user")],["admin","Admin",nb(a=>a.role=="admin")],["superadmin","SuperAdmin",nb(a=>a.role=="superadmin")]];
+ const nom=fn=="user"?"Vaomiera":fn?"Mpiandraikitra":"Vaomiera et Mpiandraikitra";
+ $("#al").innerHTML=`<div class="filt"><div><label class="lb" for="fn">Niveau</label><select id="fn" class="full" onchange="S.fn=this.value;S.fs='';drawA()">${lv.map(([k,l,n])=>`<option value="${k}" ${fn==k?"selected":""}>${l} (${n})</option>`).join("")}</select></div>
+ ${fn=="user"?`<div><label class="lb" for="fs">Section</label><select id="fs" class="full" onchange="S.fs=this.value;drawA()"><option value="">Toutes les sections (${nb(a=>a.role=="user")})</option>${Object.entries(SEC).map(([k,l])=>`<option value="${k}" ${fs==k?"selected":""}>${l} (${nb(a=>a.role=="user"&&a.section==k)})</option>`).join("")}</select></div>`:""}</div>
+ <p class="mute" style="margin:0 0 8px">${nom} : ${L.length} compte${L.length>1?"s":""}</p>
+ ${L.map(item).join("")||`<div class="card"><p class="mute">Aucun compte ne correspond à ces filtres.</p></div>`}`}
 async function setPw(id){const f=$("#np_"+id);try{await api("POST","rpc/definir_mot_de_passe",{p_id:id,p_password:f.value});toast("Mot de passe défini. Communiquez-le à la personne.");f.value=""}catch(x){toast("Échec : "+x.message)}}
 const secSel=(id,v)=>`<div id="${id}_w" ${v=="user"?"":"hidden"}><label class="lb" for="${id}">Section</label><select id="${id}" class="full">${Object.entries(SEC).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></div>`;
 function formA(ex){S.am=!!ex;
