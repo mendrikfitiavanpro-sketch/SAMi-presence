@@ -29,7 +29,7 @@ function drawT(){
  const T=TK.d.t,G={mine:T.filter(x=>x.statut=="ouverte"&&mineT(x)),open:T.filter(x=>x.statut=="ouverte"),att:T.filter(x=>x.statut=="en_attente"),done:T.filter(x=>x.statut=="faite"),ref:T.filter(x=>x.statut=="refusee")};
  if(!TK.f)TK.f=sp&&G.att.length?"att":"mine";
  const F=[["mine","Mes tâches"],["open","En cours"],["att","En attente de validation"],["done","Finies"],["ref","Refusées"]];
- v.innerHTML=`<div class="hd2"><h1>Tâches</h1>${canE("taches")?`<button class="main" onclick="formT()">Nouvelle tâche</button>`:""}</div>${canE("taches")?"":`<p class="mute">Vue non détaillée. L’autorisation d’édition permet d’ouvrir les tâches, d’en proposer et de les commenter.</p>`}
+ v.innerHTML=`<div class="hd2"><h1>Tâches</h1><span class="tools" style="margin:0">${typeof LEVEL!="undefined"&&LEVEL=="superadmin"?`<button onclick="S.xc='taches';go('ex')">Exporter</button>`:""}${canE("taches")?`<button class="main" onclick="formT()">Nouvelle tâche</button>`:""}</span></div>${canE("taches")?"":`<p class="mute">Vue non détaillée. L’autorisation d’édition permet d’ouvrir les tâches, d’en proposer et de les commenter.</p>`}
  ${sp?"":`<p class="mute">Les tâches que vous proposez sont envoyées à un Admin pour validation et attribution.</p>`}
  <div class="legend">${Object.entries(SEC).map(([k,l])=>`<span class="achip sc-${k}">${l}</span>`).join("")}</div>
  <label class="lb" for="tf">Afficher</label><select id="tf" class="full" onchange="TK.f=this.value;drawT()">${F.map(([k,l])=>`<option value="${k}" ${TK.f==k?"selected":""}>${l} (${G[k].length})</option>`).join("")}</select><div style="height:12px"></div>

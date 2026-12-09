@@ -1,7 +1,7 @@
 /* Données > Membres : liste, fiche, ajout, modification, suppression */
 const F=[["nom_complet","Nom complet"],["appellation","Appellation (prénom d’usage)"],["classe","Classe"],["date_naissance","Date de naissance","date"],["annee_adhesion","Année d’adhésion","number"],["adresse","Adresse"],["nom_pere","Père"],["contact_pere","Téléphone du père"],["nom_mere","Mère"],["contact_mere","Téléphone de la mère"],["tuteur","Tuteur(trice)"],["contact_tuteur","Téléphone du tuteur"]];
 function mb(v){
- v.innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="Numéro ou nom" value="${e(S.q)}" aria-label="Rechercher"><select id="so" aria-label="Trier"><option value="pct">Assiduité (du plus bas)</option><option value="num">Numéro</option><option value="A">Absences</option><option value="R">Retards</option></select><button class="main" onclick="formM()">Ajouter un membre</button></div><div class="mute" id="mc"></div><div class="sc" id="mt"></div></div>`;
+ v.innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="Numéro ou nom" value="${e(S.q)}" aria-label="Rechercher"><select id="so" aria-label="Trier"><option value="pct">Assiduité (du plus bas)</option><option value="num">Numéro</option><option value="A">Absences</option><option value="R">Retards</option></select><button class="main" onclick="formM()">Ajouter un membre</button><button onclick="S.xc='membres';go('ex')">Exporter la liste</button></div><div class="mute" id="mc"></div><div class="sc" id="mt"></div></div>`;
  $("#so").value=S.sort;$("#q").oninput=x=>{S.q=x.target.value;drawM()};$("#so").onchange=x=>{S.sort=x.target.value;drawM()};drawM();
 }
 function drawM(){
