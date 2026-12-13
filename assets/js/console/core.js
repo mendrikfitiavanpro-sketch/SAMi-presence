@@ -17,15 +17,16 @@ async function start(){
   $("#v").innerHTML=`<div class="card mute">Chargement des données…</div>`;await loadAll();await loadNames();await tkLoad();await fbLoad();S.ready=true;document.body.classList.add("in");render();
  }catch(x){x.message=="auth"?loginView("Session expirée, reconnectez-vous."):($("#v").innerHTML=`<div class="card"><b>Erreur de chargement.</b><p class="mute">${e(x.message)}</p><button onclick="start()">Réessayer</button></div>`)}
 }
+const memSrc=()=>LEVEL=="superadmin"||canE("membres")?all("members?select=*&order=numero"):can("membres")?all("membres_vue?select=*&order=numero").then(a=>a.map(x=>Object.assign({section:null},x))):all("roster?select=numero,appellation&order=numero").then(a=>a.map(x=>Object.assign({nom_complet:"",classe:"",section:null},x)));
 async function loadAll(){
- const r=await Promise.all([LEVEL=="superadmin"?all("members?select=*&order=numero"):all("roster?select=numero,appellation&order=numero").then(a=>a.map(x=>Object.assign({nom_complet:"",classe:"",section:null},x))),all("seances?select=*&order=date.desc,created_at.desc"),all("pointages?select=seance_id,numero,statut,pointe_par,pointe_a,auto"),all("roster_fivoriana?select=numero,appellation&order=numero").catch(()=>[]),all("seance_stats?select=*").catch(()=>[])]);
+ const r=await Promise.all([memSrc(),all("seances?select=*&order=date.desc,created_at.desc"),all("pointages?select=seance_id,numero,statut,pointe_par,pointe_a,auto"),all("roster_fivoriana?select=numero,appellation&order=numero").catch(()=>[]),all("seance_stats?select=*").catch(()=>[])]);
  S.stats={};(r[4]||[]).forEach(x=>S.stats[x.seance_id]=x);S.members=r[0];S.acct=r[3].map(x=>Object.assign({nom_complet:"",classe:""},x));S.seances=r[1];S.pts={};S.pp={};r[2].forEach(x=>{(S.pts[x.seance_id]=S.pts[x.seance_id]||{})[x.numero]=x.statut;(S.pp[x.seance_id]=S.pp[x.seance_id]||{})[x.numero]=x});
 }
 async function act(f,ok){try{await f();await loadAll();$("#md").innerHTML="";render();if(ok)toast(ok)}catch(x){if(x.message=="auth")loginView("Session expirée, reconnectez-vous.");else toast("Échec : "+x.message)}}
 let NAV=[],ALLOWED=[];
 const navAll=()=>LEVEL=="superadmin"?[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Budget","euro","off"],["dt","Tâches","task"]]],["don","Données","db",[["mb","Membres","users"],["se","Présences","cal"],["lg","Journal","log"]]],["ev","Événements","cal"],["fin","Budget","euro"],["tk","Tâches","task"],["fbs","Feedbacks","msg"],["ex","Export","dl"],["cpt","Compte","key",[["ga","Gestion des comptes","shield"],["acc","Mon compte","user"]]]]
- :[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Budget","euro","off"],["dt","Tâches","task"]]],["se","Présences","cal"],["us","Utilisateurs","users"],["ev","Événements","cal"],["fin","Budget","euro"],["tk","Tâches","task"],["fb","Feedback","msg"],["acc","Mon compte","user"]];
-const NEED={dp:"presence",se:"presence",dt:"taches",tk:"taches",ev:"evenements",fin:"budget",df:"budget"};
+ :[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Budget","euro","off"],["dt","Tâches","task"]]],["se","Présences","cal"],["mb","Membres","users"],["us","Utilisateurs","users"],["ev","Événements","cal"],["fin","Budget","euro"],["tk","Tâches","task"],["fb","Feedback","msg"],["acc","Mon compte","user"]];
+const NEED={mb:"membres",dp:"presence",se:"presence",dt:"taches",tk:"taches",ev:"evenements",fin:"budget",df:"budget"};
 function buildNav(){NAV=navAll().map(it=>it[3]?[it[0],it[1],it[2],it[3].filter(c=>!NEED[c[0]]||can(NEED[c[0]]))]:it).filter(it=>it[3]?it[3].length:(!NEED[it[0]]||can(NEED[it[0]])));ALLOWED=NAV.flatMap(x=>x[3]?x[3].map(c=>c[0]):[x[0]])}
 S.og={};S.sx={};S.edit=false;
 const go=p=>{location.hash="#"+p};

@@ -8,7 +8,7 @@ const ACC={administrative:["finances","presence","taches"],spirituelle:["presenc
 const PAGE_OF={user:"utilisateur.html",admin:"admin.html",superadmin:"superadmin.html"};
 let ME={role:null,section:null,nom:""};
 let PERM={};
-const CATS={presence:"Présence",taches:"Tâches",evenements:"Événements",budget:"Budget"};
+const CATS={presence:"Présence",taches:"Tâches",evenements:"Événements",budget:"Budget",membres:"Liste membre"};
 const can=m=>ME.role=="superadmin"||!!(PERM[m]&&(PERM[m].l||PERM[m].e));
 const canE=m=>ME.role=="superadmin"||!!(PERM[m]&&PERM[m].e);
 function legacyPerm(){const P={},on=c=>P[c]={l:true,e:true};if(ME.role!="user")Object.keys(CATS).forEach(on);else{const a=ACC[ME.section]||[];if(a.includes("presence"))on("presence");if(a.includes("taches"))on("taches");if(a.includes("finances"))on("budget")}return P}

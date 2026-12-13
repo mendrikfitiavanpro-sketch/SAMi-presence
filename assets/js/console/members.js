@@ -1,6 +1,7 @@
 /* Données > Membres : liste, fiche, ajout, modification, suppression */
 const F=[["nom_complet","Nom complet"],["appellation","Appellation (prénom d’usage)"],["classe","Classe"],["date_naissance","Date de naissance","date"],["annee_adhesion","Année d’adhésion","number"],["adresse","Adresse"],["nom_pere","Père"],["contact_pere","Téléphone du père"],["nom_mere","Mère"],["contact_mere","Téléphone de la mère"],["tuteur","Tuteur(trice)"],["contact_tuteur","Téléphone du tuteur"]];
 function mb(v){
+ if(LEVEL!="superadmin")return mbLite(v);
  v.innerHTML=`<div class="card"><div class="tools"><input id="q" type="search" placeholder="Numéro ou nom" value="${e(S.q)}" aria-label="Rechercher"><select id="so" aria-label="Trier"><option value="pct">Assiduité (du plus bas)</option><option value="num">Numéro</option><option value="A">Absences</option><option value="R">Retards</option></select><button class="main" onclick="formM()">Ajouter un membre</button><button onclick="S.xc='membres';go('ex')">Exporter la liste</button></div><div class="mute" id="mc"></div><div class="sc" id="mt"></div></div>`;
  $("#so").value=S.sort;$("#q").oninput=x=>{S.q=x.target.value;drawM()};$("#so").onchange=x=>{S.sort=x.target.value;drawM()};drawM();
 }
@@ -31,3 +32,13 @@ function saveM(old){
 function askDel(n){const m=mem(n);$("#md").innerHTML=`<div class="modal"><div class="card"><h2>Supprimer ce membre ?</h2><p>N° ${e(m.numero)} · ${e(m.nom_complet||ap(m))}. Sa fiche et tous ses pointages seront supprimés. Cette action est définitive.</p><div class="tools"><button onclick="formM(${n})">Retour</button><button class="main" onclick="delM(${n})">Supprimer</button></div></div></div>`}
 function delM(n){act(()=>api("DELETE","members?numero=eq."+n),"Membre supprimé.")}
 
+
+/* Admin : liste membre selon l'autorisation (lecture : sans détails ; édition : fiches et ajout) */
+function mbLite(v){const ed=canE("membres");
+ v.innerHTML=`<h1>Liste membre</h1><div class="card"><div class="tools"><input id="q" type="search" placeholder="Numéro ou nom" value="${e(S.q)}" aria-label="Rechercher">${ed?`<button class="main" onclick="formM()">Ajouter un membre</button>`:""}</div><div class="mute" id="mc"></div><div class="sc" id="mt"></div></div>${ed?"":`<p class="mute">Vue non détaillée. L’autorisation d’édition donne accès aux fiches et à l’ajout de membres.</p>`}`;
+ $("#q").oninput=x=>{S.q=x.target.value;drawML()};drawML()}
+function drawML(){const ed=canE("membres"),q=S.q.toLowerCase().trim(),L=S.members.filter(m=>!q||String(m.numero)==q||(m.nom_complet||"").toLowerCase().includes(q)||(m.appellation||"").toLowerCase().includes(q));
+ $("#mc").textContent=L.length+" membre(s)";
+ $("#mt").innerHTML=`<table><thead><tr><th>N°</th><th>Appellation</th><th>Nom complet</th><th>Classe</th>${ed?"<th></th>":""}</tr></thead><tbody>${L.map(m=>`<tr><td>${m.numero}</td><td>${e(ap(m))}</td><td>${e(m.nom_complet)}</td><td>${e(m.classe)}</td>${ed?`<td><button onclick="ficheL(${m.numero})">Fiche</button></td>`:""}</tr>`).join("")||`<tr><td colspan="5" class="mute">Aucun membre ne correspond.</td></tr>`}</tbody></table>`}
+function ficheL(n){const m=mem(n),f=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR"):"";
+ $("#md").innerHTML=`<div class="modal" onclick="if(event.target==this)$('#md').innerHTML=''"><div class="card" role="dialog" aria-label="Fiche du membre"><h2>N° ${e(m.numero)} · ${e(m.nom_complet||ap(m))}</h2><dl class="fl">${[["Appellation",ap(m)],["Classe",m.classe],["Naissance",f(m.date_naissance)],["Année d’adhésion",m.annee_adhesion],["Adresse",m.adresse],["Père",m.nom_pere],["Contact du père",m.contact_pere],["Mère",m.nom_mere],["Contact de la mère",m.contact_mere],["Tuteur",m.tuteur],["Contact du tuteur",m.contact_tuteur]].map(([k,y])=>`<dt>${k}</dt><dd>${e(y)||"—"}</dd>`).join("")}</dl><div class="tools" style="margin-top:12px"><button class="main" onclick="$('#md').innerHTML=''">Fermer</button></div></div></div>`}
