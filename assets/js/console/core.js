@@ -24,16 +24,16 @@ async function loadAll(){
 }
 async function act(f,ok){try{await f();await loadAll();$("#md").innerHTML="";render();if(ok)toast(ok)}catch(x){if(x.message=="auth")loginView("Session expirée, reconnectez-vous.");else toast("Échec : "+x.message)}}
 let NAV=[],ALLOWED=[];
-const navAll=()=>LEVEL=="superadmin"?[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Budget","euro","off"],["dt","Tâches","task"]]],["don","Données","db",[["mb","Membres","users"],["se","Présences","cal"],["lg","Journal","log"]]],["ev","Événements","cal"],["fin","Budget","euro"],["tk","Tâches","task"],["fbs","Feedbacks","msg"],["ex","Export","dl"],["cpt","Compte","key",[["ga","Gestion des comptes","shield"],["acc","Mon compte","user"]]]]
- :[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Budget","euro","off"],["dt","Tâches","task"]]],["se","Présences","cal"],["mb","Membres","users"],["us","Utilisateurs","users"],["ev","Événements","cal"],["fin","Budget","euro"],["tk","Tâches","task"],["fb","Feedback","msg"],["acc","Mon compte","user"]];
-const NEED={mb:"membres",dp:"presence",se:"presence",dt:"taches",tk:"taches",ev:"evenements",fin:"budget",df:"budget"};
+const navAll=()=>LEVEL=="superadmin"?[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Budget","euro","off"],["dt","Tâches","task"]]],["don","Données","db",[["mb","Membres","users"],["se","Présences","cal"],["hira","Hira","music"],["fit","Fitaovana","tool"],["lg","Journal","log"]]],["ev","Événements","cal"],["fin","Budget","euro"],["tk","Tâches","task"],["fbs","Feedbacks","msg"],["ex","Export","dl"],["cpt","Compte","key",[["ga","Gestion des comptes","shield"],["acc","Mon compte","user"]]]]
+ :[["home","Accueil","home"],["dash","Dashboard","dash",[["dp","Présence","pulse"],["df","Budget","euro","off"],["dt","Tâches","task"]]],["don","Données","db",[["se","Présences","cal"],["mb","Membres","users"],["hira","Hira","music"],["fit","Fitaovana","tool"]]],["us","Utilisateurs","users"],["ev","Événements","cal"],["fin","Budget","euro"],["tk","Tâches","task"],["fb","Feedback","msg"],["acc","Mon compte","user"]];
+const NEED={hira:"hira",fit:"fitaovana",mb:"membres",dp:"presence",se:"presence",dt:"taches",tk:"taches",ev:"evenements",fin:"budget",df:"budget"};
 function buildNav(){NAV=navAll().map(it=>it[3]?[it[0],it[1],it[2],it[3].filter(c=>!NEED[c[0]]||can(NEED[c[0]]))]:it).filter(it=>it[3]?it[3].length:(!NEED[it[0]]||can(NEED[it[0]])));ALLOWED=NAV.flatMap(x=>x[3]?x[3].map(c=>c[0]):[x[0]])}
 S.og={};S.sx={};S.edit=false;
 const go=p=>{location.hash="#"+p};
 const drawer=o=>document.body.classList.toggle("nav",o===undefined?!document.body.classList.contains("nav"):o);
 const pend=()=>TK.d?TK.d.t.filter(x=>x.statut=="en_attente").length:0;
 function render(){
- const V={home,dp,dt,mb,se,lg,fin,ev:evStatic,us,tk:v=>tasksView(v),fb:v=>fbView(v),fbs:v=>fbAdmin(v),ex,ga,acc:v=>{ACE=false;accountView(v,LEVEL)}},p=(location.hash||"#home").slice(1);S.tab=V[p]&&ALLOWED.includes(p)?p:"home";
+ const V={home,dp,dt,mb,se,lg,fin,ev:evStatic,hira:v=>hiraView(v),fit:v=>fitView(v),us,tk:v=>tasksView(v),fb:v=>fbView(v),fbs:v=>fbAdmin(v),ex,ga,acc:v=>{ACE=false;accountView(v,LEVEL)}},p=(location.hash||"#home").slice(1);S.tab=V[p]&&ALLOWED.includes(p)?p:"home";
  const link=(c,sz)=>c[3]=="off"?`<span class="ni off" aria-disabled="true">${ic(c[2],sz)}${c[1]}<span class="soon">Bientôt</span></span>`:`<a href="#${c[0]}" class="ni" aria-current="${S.tab==c[0]}">${ic(c[2],sz)}${c[1]}${c[0]=="tk"&&pend()?`<span class="nb" title="Tâches à valider">${pend()}</span>`:""}${c[0]=="fbs"&&fbN()?`<span class="nb" title="Feedbacks non traités">${fbN()}</span>`:""}</a>`;
  $("#nav").innerHTML=NAV.map(it=>{if(!it[3])return link(it,19);
   const open=S.og[it[0]]!==undefined?S.og[it[0]]:it[3].some(c=>c[0]==S.tab);

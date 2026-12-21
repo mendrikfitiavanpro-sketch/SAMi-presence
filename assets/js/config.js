@@ -1,12 +1,12 @@
 /* CONFIGURATION UNIQUE : c'est ici que l'on change la version, la clé publique et la liste des fichiers de chaque page. */
 const CFG={
-  V:"2026.12.06-1",   /* À CHANGER à chaque mise à jour : force le rechargement des fichiers modifiés */
+  V:"2026.12.07-1",   /* À CHANGER à chaque mise à jour : force le rechargement des fichiers modifiés */
   SB:"https://hwzlpkswspvvmqrpftzz.supabase.co",
   KEY:"sb_publishable_YyxnogelYqmc_IMAAg3A6Q_8fd9tMTQ",   /* clé publique uniquement, jamais la clé secrète */
   PWA:true,           /* true = application installable avec cache (voir LISEZMOI.md) ; false pour désactiver */
   PAGES:{
-    utilisateur:["core","roles","ui","tasks","feedback","user/core","user/pointage","user/app","user/presences","user/members","user/home"],
-    admin:["core","roles","ui","tasks","feedback","console/core","console/charts","console/dashboard","console/members","console/presences","console/export","console/accounts"],
-    superadmin:["core","roles","ui","tasks","feedback","console/core","console/charts","console/dashboard","console/members","console/presences","console/export","console/accounts"]
+    utilisateur:["core","roles","ui","tasks","feedback","hira","fitaovana","user/core","user/pointage","user/app","user/presences","user/members","user/home"],
+    admin:["core","roles","ui","tasks","feedback","hira","fitaovana","console/core","console/charts","console/dashboard","console/members","console/presences","console/export","console/accounts"],
+    superadmin:["core","roles","ui","tasks","feedback","hira","fitaovana","console/core","console/charts","console/dashboard","console/members","console/presences","console/export","console/accounts"]
   }
 };

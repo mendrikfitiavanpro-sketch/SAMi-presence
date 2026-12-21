@@ -151,3 +151,9 @@ body.ad{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:h
 
 /* Filtres de la gestion des comptes */
 .filt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 14px}.filt .lb{margin-top:0}
+
+/* ===== Hira et Fitaovana ===== */
+.hs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.hs .chs{white-space:nowrap;margin:0}
+.hck{width:48px;height:48px;border-radius:50%;padding:0;font-size:22px;color:var(--mute);flex:none}.hck.on{background:var(--p);border-color:var(--p);color:#fff}
+.row.ok b{text-decoration:line-through;color:var(--mute)}
+.pills .chs{margin:0 6px 6px 0;min-height:36px;padding:6px 12px}
