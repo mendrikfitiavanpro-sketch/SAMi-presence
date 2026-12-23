@@ -58,3 +58,9 @@ function evStatic(v){const ed=canE("evenements");
  v.innerHTML=`<div class="hd2"><h1>Événements</h1><span class="tag cR">Données statiques</span></div><p class="mute">Aperçu de démonstration : aucun événement n’est encore enregistré.</p>
  ${ed?`<button class="main full" onclick="toast('L’ajout d’événements sera disponible dans une prochaine version.')">Ajouter un événement</button>`:`<p class="mute">Vue non détaillée. L’autorisation d’édition permet d’ajouter des événements.</p>`}
  <div class="card"><h2>À venir</h2>${[["13","déc.","Sortie annuelle"],["20","déc.","Fin de la collecte"],["27","déc.","Fivoriana de fin d’année"]].map(r=>`<div class="evd" style="margin:12px 0"><div class="dt"><b>${r[0]}</b>${r[1]}</div><div><b>${r[2]}</b></div></div>`).join("")}</div>`}
+
+const MST=["Inactif","Actif","Nouveau"];
+const stTag=v=>{v=v||"Inactif";return `<span class="tag ${v=="Actif"?"bP":v=="Nouveau"?"tb":"tg0"}">${e(v)}</span>`};
+function statutM(n,cur){$("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Statut du membre"><h2>Statut du membre N° ${n}</h2><p class="mute">Touchez un statut pour l’enregistrer.</p><div class="pills">${MST.map(x=>`<button type="button" class="chs" aria-pressed="${x==cur}" onclick="statutSave(${n},'${x}')">${x}</button>`).join("")}</div><div class="tools" style="margin-top:12px"><button onclick="$('#md').innerHTML=''">Annuler</button></div></div></div>`}
+async function statutSave(n,s){try{await api("PATCH","members?numero=eq."+n,{statut:s})}catch(x){if(x.message=="auth")return loginView("Session expirée.");return toast("Échec : "+x.message)}
+ $("#md").innerHTML="";toast("Statut modifié : "+s+".");if(typeof LEVEL!="undefined"){await loadAll();render()}else membresU($("#v"))}
