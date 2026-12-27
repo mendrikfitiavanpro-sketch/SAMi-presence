@@ -35,11 +35,22 @@ function hClose(){const c=$("#cc").value.trim();if(c.length<3){$("#ce").textCont
 /* ---- Programa et journal ---- */
 function hiraPJ(ed){return `<div class="seg" role="group" aria-label="Afficher" style="margin:0 0 10px">${[["prog","Programa"],["jour","Journal"]].map(([k,l])=>`<button role="radio" aria-checked="${HR.hf==k}" onclick="HR.hf='${k}';hiraDraw()">${l}</button>`).join("")}</div>`+(HR.hf=="prog"?hiraProg(ed):hiraJour())}
 function hiraProg(ed){const t=LD(),ds=[...new Set(HR.d.p.filter(x=>x.date>=t).map(x=>x.date))].sort(),sup=SUP();
- return `<h1>Programa</h1><p class="mute">Programmez les chants de chaque séance. Ajout manuel uniquement.</p>
- ${ed?`<div class="card"><label class="lb" for="pd">Date de la séance</label><input type="date" id="pd" class="full" value="${e(HR.pd||t)}" min="${t}" onchange="HR.pd=this.value"><label class="lb" for="ps">Chant</label><select id="ps" class="full">${HR.d.c.map(c=>`<option value="${c.id}">${e(c.titre)}</option>`).join("")}</select><label class="lb" for="po">Objectif</label><select id="po" class="full"><option value="repeter">Répéter</option><option value="apprendre">Apprendre</option></select><button class="main full" style="margin-top:14px" onclick="hAdd()">Ajouter au programme</button></div>`:""}
+ return `<h1>Programa</h1><p class="mute">Les chants à répéter ou à apprendre, séance par séance. Ajout manuel uniquement.</p>
+ ${ed?`<button class="main full" onclick="hPvM()">Programa vaovao</button>`:""}
  <h2 style="margin-top:18px">À venir</h2>${sup?"":`<p class="mute">Seuls les Admin et le SuperAdmin peuvent retirer un chant du programme.</p>`}
  ${ds.map(d=>`<div class="card"><div class="hd2"><b>${e(fd(d))}</b>${hClosed(d)?`<span class="tag bP">Clôturée</span>`:""}</div>${hp(d).map(x=>{const c=hc(x.chant_id);return `<div class="row"><div style="flex:1;min-width:0"><b>${e(c.titre)}</b><div class="pills">${hCats(c)}${x.hors_programme?`<span class="tag bR">Hors programme</span>`:""}</div></div>${hObj(x)}${sup&&ed&&!hClosed(d)?`<button onclick="hr('hira_retirer',{p_id:'${x.id}'},'Chant retiré.')" style="color:var(--a)">Retirer</button>`:""}</div>`}).join("")}</div>`).join("")||`<div class="card"><p class="mute">Aucune séance programmée.</p></div>`}`}
-function hAdd(){const d=$("#pd").value,c=$("#ps").value;if(!c)return toast("Ajoutez d’abord des chants dans la liste.");if(!d||d<LD())return toast("Choisissez une date à partir d’aujourd’hui.");HR.pd=d;hr("hira_programmer",{p_date:d,p_chant:c,p_objectif:$("#po").value,p_hors:false},"Chant ajouté au programme.")}
+/* Programa vaovao : une date, puis les chants à répéter ou à apprendre, puis Enregistrer */
+const HPV={d:"",q:"",sel:{}};
+function hPvM(){HPV.d=HR.pd||LD();HPV.q="";HPV.sel={};
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Programa vaovao"><h2>Programa vaovao</h2><label class="lb" for="pvd">Date de la séance</label><input type="date" id="pvd" class="full" min="${LD()}" value="${e(HPV.d)}" onchange="HPV.d=this.value"><h3>Chants à répéter ou à apprendre</h3><input type="search" id="pvq" class="full" placeholder="Rechercher un chant" autocomplete="off" aria-label="Rechercher un chant" oninput="HPV.q=this.value;hPvList()"><div class="cklist" id="pvl"></div><p class="mute" id="pvn"></p><div class="err" id="pve" role="alert"></div><div class="tools" style="margin-top:10px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="hPvSave()">Enregistrer</button></div></div></div>`;hPvList()}
+function hPvList(){const q=HPV.q.toLowerCase().trim(),L=HR.d.c.filter(c=>!q||c.titre.toLowerCase().includes(q)||(c.categories||[]).some(k=>k.toLowerCase().includes(q)));
+ $("#pvl").innerHTML=L.map(c=>`<div class="row"><div style="flex:1;min-width:0"><b>${e(c.titre)}</b><div class="pills" style="margin:2px 0 0">${hCats(c)}</div></div>${["repeter","apprendre"].map(o=>`<button type="button" class="chs" style="margin:0 0 0 6px" aria-pressed="${HPV.sel[c.id]==o}" onclick="hPvSet('${c.id}','${o}')">${OBJ[o]}</button>`).join("")}</div>`).join("")||`<p class="mute">Aucun chant. Ajoutez-en d’abord dans la Liste hira.</p>`;
+ const n=Object.keys(HPV.sel).length;$("#pvn").textContent=n+" chant"+(n>1?"s":"")+" sélectionné"+(n>1?"s":"")+"."}
+function hPvSet(id,o){HPV.sel[id]==o?delete HPV.sel[id]:HPV.sel[id]=o;hPvList()}
+function hPvSave(){const d=HPV.d,ids=Object.keys(HPV.sel),er=$("#pve");er.textContent="";
+ if(!d||d<LD())return er.textContent="Choisissez une date à partir d’aujourd’hui.";
+ if(!ids.length)return er.textContent="Sélectionnez au moins un chant.";
+ HR.pd=d;$("#md").innerHTML="";hr("hira_programa",{p_date:d,p_chants:ids,p_objectifs:ids.map(i=>HPV.sel[i])},ids.length+" chant"+(ids.length>1?"s":"")+" programmé"+(ids.length>1?"s":"")+".")}
 function hiraJour(){
  const mode=`<div class="seg" role="group" aria-label="Mode" style="margin:0 0 10px">${[["date","Par date"],["chant","Par chant"]].map(([k,l])=>`<button role="radio" aria-checked="${HR.jm==k}" onclick="HR.jm='${k}';hiraDraw()">${l}</button>`).join("")}</div>`;
  if(HR.jm=="date"){const L=hDone().filter(d=>!HR.jd||d==HR.jd);

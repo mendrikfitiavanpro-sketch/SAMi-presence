@@ -4,7 +4,7 @@ const rb=a=>`<span class="tag ${a.role=="superadmin"?"bR":a.role=="admin"?"tb":"
 const actOf=a=>{const T=TK.d?TK.d.t:[];return{f:T.filter(x=>x.fait_par==a.user_id).length,o:T.filter(x=>x.statut=="ouverte"&&(x.attrib_type=="libre"||(x.attrib_type=="admins"&&a.role!="user")||(x.attrib_type=="cibles"&&cibOf(x.id).some(c=>c.user_id==a.user_id&&!c.fait))||(x.attrib_type=="personne"&&x.attrib_user==a.user_id)||(x.attrib_type=="section"&&a.section&&x.attrib_section==a.section))),p:Object.values(S.pp).reduce((n,P)=>n+Object.values(P).filter(y=>!y.auto&&y.pointe_par==a.user_id).length,0)}};
 async function ga(v){
  v.innerHTML=`<div class="hd2"><h1>Gestion des comptes</h1><button class="main" onclick="formA()">Ajouter un compte</button></div><div id="al"><div class="card mute">Chargement…</div></div>`;
- try{S.adm=await api("POST","rpc/lister_admins",{});await loadPrm();drawA()}
+ try{S.adm=await api("POST","rpc/lister_admins",{});await loadPrm();await loadLnk();drawA()}
  catch(x){x.message=="auth"?loginView("Session expirée."):$("#al").innerHTML=`<div class="card"><b>Impossible de charger la liste.</b><p class="mute">${e(x.message)}</p><p class="mute">Si le message évoque une fonction introuvable, exécutez le script 08_roles_sections.sql dans Supabase.</p></div>`}}
 async function us(v){
  v.innerHTML=`<h1>Utilisateurs</h1><p class="mute">Supervision : Vaomiera (utilisateurs) et Mpiandraikitra (admins et SuperAdmin).</p><div id="al"><div class="card mute">Chargement…</div></div>`;
@@ -13,15 +13,23 @@ async function us(v){
 let PRM=[];
 const pm=(id,c)=>PRM.find(x=>x.user_id==id&&x.categorie==c)||{lecture:false,edition:false};
 async function loadPrm(){try{PRM=await all("permissions?select=*")}catch(x){if(x.message=="auth")throw x;PRM=[]}}
+let LNK=[];
+const lk=id=>LNK.find(x=>x.user_id==id)||{};
+async function loadLnk(){try{LNK=await all("numeros_sami?select=*")}catch(x){if(x.message=="auth")throw x;LNK=[]}}
+function formL(id){const a=S.adm.find(x=>x.user_id==id),k=lk(id);
+ $("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="N° SAMi et mobile"><h2>${e(a.nom||a.email)}</h2><label class="lb" for="ln">N° SAMi (numéro dans la liste Membre)</label><input id="ln" type="number" min="1" class="full" value="${e(k.numero_sami||"")}" placeholder="Laisser vide pour détacher"><label class="lb" for="lm">Numéro de mobile</label><input id="lm" type="tel" class="full" value="${e(k.mobile||"")}" placeholder="034 00 000 00"><div class="err" id="le" role="alert"></div><div class="tools" style="margin-top:12px"><button onclick="$('#md').innerHTML=''">Annuler</button><button class="main" onclick="saveL('${id}')">Enregistrer</button></div></div></div>`}
+async function saveL(id){const n=$("#ln").value.trim(),m=$("#lm").value.trim();$("#le").textContent="";
+ try{await api("POST","rpc/definir_lien_sami",{p_user:id,p_numero:n?parseInt(n,10):null,p_mobile:m});await loadLnk();$("#md").innerHTML="";toast("N° SAMi et mobile enregistrés.");drawA()}
+ catch(x){if(x.message=="auth")return loginView("Session expirée.");$("#le").textContent=x.message}}
 const permBlock=a=>`<h3>Autorisations</h3><div class="pm"><div class="pmh"><span></span><span>Lecture</span><span>Écriture</span></div>${Object.entries(CATS).map(([k,l])=>{const p=pm(a.user_id,k);return `<div class="pmr"><span><b>${l}</b></span><label class="pc2"><input type="checkbox" aria-label="Lecture, ${l}" ${p.lecture||p.edition?"checked":""} onchange="setPerm('${a.user_id}','${k}','l',this.checked)"></label><label class="pc2"><input type="checkbox" aria-label="Écriture, ${l}" ${p.edition?"checked":""} onchange="setPerm('${a.user_id}','${k}','e',this.checked)"></label></div>`}).join("")}</div>`;
 async function setPerm(id,c,w,on){const p=pm(id,c);let l=p.lecture||p.edition,ed=p.edition;if(w=="e"){ed=on;if(on)l=true}else{l=on;if(!on)ed=false}
  try{await api("POST","rpc/maj_permission",{p_user:id,p_cat:c,p_lecture:l,p_edition:ed});await loadPrm();toast("Autorisation modifiée.")}catch(x){if(x.message=="auth")return loginView("Session expirée.");toast("Échec : "+x.message)}drawA()}
 function drawA(){const sa=LEVEL=="superadmin";
  const item=a=>{const id=a.user_id,op=!!S.ac[id];
-  return `<div class="card tkc"><button class="trow" aria-expanded="${op}" onclick="S.ac['${id}']=${!op};drawA()"><span class="tn"><b>${e(a.nom||"—")}</b><span class="mute">N° ${a.numero||"—"}${sa?", "+e(a.email):""}</span></span><span class="tag ${a.role=="user"?"tb":a.role=="admin"?"bP":"bR"}">${a.role=="user"?e(SEC[a.section]||"—"):ROLE[a.role]}</span><span class="chv2">${ic("chev",18)}</span></button>${op?`<div class="det">
-  <dl class="fl">${sa?`<dt>E-mail</dt><dd>${e(a.email)}</dd>`:""}<dt>Niveau</dt><dd>${ROLE[a.role]}</dd>${a.section?`<dt>Section</dt><dd>${e(SEC[a.section])}</dd>`:""}<dt>Créé le</dt><dd>${fdt(a.created_at)}</dd><dt>Dernière connexion</dt><dd>${fdt(a.last_sign_in_at)}</dd></dl>
+  return `<div class="card tkc"><button class="trow" aria-expanded="${op}" onclick="S.ac['${id}']=${!op};drawA()"><span class="tn"><b>${e(a.nom||"—")}</b><span class="mute">N° ${a.numero||"—"}${sa?", "+e(a.email):""}${sa&&lk(id).numero_sami?", n° SAMi "+e(lk(id).numero_sami):""}</span></span><span class="tag ${a.role=="user"?"tb":a.role=="admin"?"bP":"bR"}">${a.role=="user"?e(SEC[a.section]||"—"):ROLE[a.role]}</span><span class="chv2">${ic("chev",18)}</span></button>${op?`<div class="det">
+  <dl class="fl">${sa?`<dt>E-mail</dt><dd>${e(a.email)}</dd>`:""}<dt>Niveau</dt><dd>${ROLE[a.role]}</dd>${a.section?`<dt>Section</dt><dd>${e(SEC[a.section])}</dd>`:""}<dt>Créé le</dt><dd>${fdt(a.created_at)}</dd><dt>Dernière connexion</dt><dd>${fdt(a.last_sign_in_at)}</dd>${sa?`<dt>N° SAMi</dt><dd>${lk(id).numero_sami?e(lk(id).numero_sami):"Non rattaché"}</dd><dt>Mobile</dt><dd>${e(lk(id).mobile)||"—"}</dd>`:""}</dl>
   ${sa&&a.role!="superadmin"?permBlock(a):a.role=="superadmin"?`<p class="mute">Accès complet à tous les modules.</p>`:""}
-  <div class="tools" style="margin-top:12px"><button onclick="actA('${id}')">Activités</button>${sa&&a.role!="superadmin"?`<button onclick="formC('${id}')">Modifier le niveau ou la section</button><button onclick="askReset('${id}')">Réinitialiser le mot de passe</button><button onclick="askDelA('${id}')" style="color:var(--a)">Supprimer le compte</button>`:""}</div></div>`:""}</div>`};
+  <div class="tools" style="margin-top:12px"><button onclick="actA('${id}')">Activités</button>${sa?`<button onclick="formL('${id}')">N° SAMi et mobile</button>`:""}${sa&&a.role!="superadmin"?`<button onclick="formC('${id}')">Modifier le niveau ou la section</button><button onclick="askReset('${id}')">Réinitialiser le mot de passe</button><button onclick="askDelA('${id}')" style="color:var(--a)">Supprimer le compte</button>`:""}</div></div>`:""}</div>`};
  const nb=f=>S.adm.filter(f).length,fn=S.fn||"",fs=fn=="user"?(S.fs||""):"";
  const L=S.adm.filter(a=>(!fn||a.role==fn)&&(!fs||a.section==fs));
  const lv=[["","Tous les niveaux",S.adm.length],["user","Utilisateur",nb(a=>a.role=="user")],["admin","Admin",nb(a=>a.role=="admin")],["superadmin","SuperAdmin",nb(a=>a.role=="superadmin")]];

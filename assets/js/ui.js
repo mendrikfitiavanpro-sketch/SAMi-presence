@@ -11,13 +11,14 @@ function loginView(msg){
 function logout(){store(null);loginView()}
 function accountView(v,role){
  v.innerHTML=`<h1>Mon compte</h1><div class="card mute">Chargement…</div>`;
- (async()=>{let u={},p={};
-  try{const r=await fetch(SB+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+await tok()}});u=await r.json();p=(await api("GET","profiles?select=nom,role&user_id=eq."+AU.uid))[0]||{}}catch(x){if(x.message=="auth")return loginView("Session expirée, reconnectez-vous.")}
+ (async()=>{let u={},p={},l={};
+  try{const r=await fetch(SB+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+await tok()}});u=await r.json();p=(await api("GET","profiles?select=nom,role&user_id=eq."+AU.uid))[0]||{};l=(await api("GET","numeros_sami?select=*&user_id=eq."+AU.uid).catch(()=>[]))[0]||{}}catch(x){if(x.message=="auth")return loginView("Session expirée, reconnectez-vous.")}
   const f=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—",rl=ROLE[ME.role]||"—",nm=ME.role!="user";
   v.innerHTML=`<h1>Mon compte</h1><div class="card"><div class="who">${av(1,p.nom||AU.email)}<div><b>${e(p.nom||"Sans nom")}</b><div class="mute">${rl}</div></div></div>
-  <dl class="fl" style="margin-top:14px"><dt>Nom</dt><dd>${e(p.nom||"—")}</dd><dt>E-mail</dt><dd>${e(AU.email)}</dd><dt>Rôle</dt><dd>${rl}</dd>${ME.section?`<dt>Section</dt><dd>${SEC[ME.section]}</dd>`:""}<dt>Compte créé le</dt><dd>${f(u.created_at)}</dd><dt>Dernière connexion</dt><dd>${f(u.last_sign_in_at)}</dd></dl>
+  <dl class="fl" style="margin-top:14px"><dt>Nom</dt><dd>${e(p.nom||"—")}</dd><dt>E-mail</dt><dd>${e(AU.email)}</dd><dt>N° SAMi</dt><dd>${l.numero_sami?e(l.numero_sami):"Non rattaché"}</dd><dt>Mobile</dt><dd>${e(l.mobile)||"—"}</dd><dt>Rôle</dt><dd>${rl}</dd>${ME.section?`<dt>Section</dt><dd>${SEC[ME.section]}</dd>`:""}<dt>Compte créé le</dt><dd>${f(u.created_at)}</dd><dt>Dernière connexion</dt><dd>${f(u.last_sign_in_at)}</dd></dl>
   ${ACE?"":`<div class="tools" style="margin-top:12px"><button class="main" id="ed">Modifier mes informations</button></div>`}</div>
   ${ACE?`${nm?`<div class="card"><h2>Mon nom</h2><label class="lb" for="nm">Nom affiché</label><input id="nm" class="full" value="${e(p.nom||"")}"><br><br><button class="main" id="sn">Enregistrer le nom</button></div>`:""}
+  <div class="card"><h2>Numéro de mobile</h2><label class="lb" for="mob">Mobile</label><input id="mob" type="tel" class="full" value="${e(l.mobile||"")}" placeholder="034 00 000 00" autocomplete="tel"><div class="err" id="mobe" role="alert"></div><button class="main" id="sm">Enregistrer le numéro</button></div>
   <div class="card"><h2>Adresse e-mail</h2><label class="lb" for="em2">Nouvelle adresse e-mail</label><input id="em2" type="email" autocomplete="off" class="full" value="${e(AU.email)}"><label class="lb" for="ep">Mot de passe actuel (pour confirmer)</label><input id="ep" type="password" autocomplete="current-password" class="full"><div class="err" id="ee" role="alert"></div><button class="main" id="se">Enregistrer l’adresse</button></div>
   <div class="card"><h2>Changer le mot de passe</h2><label class="lb" for="p0">Mot de passe actuel</label><input id="p0" type="password" autocomplete="current-password" class="full"><label class="lb" for="p1">Nouveau mot de passe (8 caractères minimum)</label><input id="p1" type="password" autocomplete="new-password" class="full"><label class="lb" for="p2">Confirmer le nouveau mot de passe</label><input id="p2" type="password" autocomplete="new-password" class="full"><div class="err" id="pe" role="alert"></div><button class="main" id="ps">Enregistrer le mot de passe</button></div>
   <button id="fin">Terminer les modifications</button>`:""}
@@ -26,6 +27,7 @@ function accountView(v,role){
   if(!ACE){$("#ed").onclick=()=>{ACE=true;accountView(v,role)};return}
   $("#fin").onclick=()=>{ACE=false;accountView(v,role)};
   if(nm)$("#sn").onclick=async()=>{try{await api("POST","rpc/modifier_mon_nom",{p_nom:$("#nm").value.trim()});toast("Nom enregistré.");accountView(v,role)}catch(x){toast("Échec : "+x.message)}};
+  $("#sm").onclick=async()=>{const val=$("#mob").value.trim();$("#mobe").textContent="";try{await api("POST","rpc/modifier_mon_mobile",{p_mobile:val});toast(val?"Numéro de mobile enregistré.":"Numéro de mobile effacé.");accountView(v,role)}catch(x){if(x.message=="auth")return loginView("Session expirée.");$("#mobe").textContent=x.message}};
   $("#se").onclick=async()=>{const em=$("#em2").value.trim().toLowerCase(),pw=$("#ep").value,er=$("#ee");er.textContent="";
    if(!/^\S+@\S+\.\S+$/.test(em))return er.textContent="Adresse e-mail invalide.";
    if(em==AU.email.toLowerCase())return er.textContent="C’est déjà votre adresse actuelle.";
@@ -64,3 +66,7 @@ const stTag=v=>{v=v||"Inactif";return `<span class="tag ${v=="Actif"?"bP":v=="No
 function statutM(n,cur){$("#md").innerHTML=`<div class="modal"><div class="card" role="dialog" aria-label="Statut du membre"><h2>Statut du membre N° ${n}</h2><p class="mute">Touchez un statut pour l’enregistrer.</p><div class="pills">${MST.map(x=>`<button type="button" class="chs" aria-pressed="${x==cur}" onclick="statutSave(${n},'${x}')">${x}</button>`).join("")}</div><div class="tools" style="margin-top:12px"><button onclick="$('#md').innerHTML=''">Annuler</button></div></div></div>`}
 async function statutSave(n,s){try{await api("PATCH","members?numero=eq."+n,{statut:s})}catch(x){if(x.message=="auth")return loginView("Session expirée.");return toast("Échec : "+x.message)}
  $("#md").innerHTML="";toast("Statut modifié : "+s+".");if(typeof LEVEL!="undefined"){await loadAll();render()}else membresU($("#v"))}
+
+const MSF=[["","Tous les statuts"],["Actif","Actifs"],["Nouveau","Nouveaux"],["Inactif","Inactifs"]];
+const msOpts=cur=>MSF.map(([k,l])=>`<option value="${k}" ${cur==k?"selected":""}>${l}</option>`).join("");
+const msOK=(m,f)=>!f||(m.statut||"Inactif")==f;
